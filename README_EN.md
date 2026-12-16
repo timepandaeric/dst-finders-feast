@@ -1,0 +1,64 @@
+# Finder’s Feast · Puzzle helper
+
+[简体中文](README.md) · English
+
+An unofficial userscript for the [Finder’s Feast](https://findersfeast.klei.com/) event in Don’t Starve Together. It reads the latest scroll and acts on map objects. The panel language and the riddle language can differ.
+
+## Installation and automatic updates
+
+1. Install and enable [Tampermonkey](https://www.tampermonkey.net/).
+2. **[Install or update the helper](https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js)** and confirm in Tampermonkey.
+3. Open or reload the [event page](https://findersfeast.klei.com/), sign in to Klei and choose **Scan** in the bottom right.
+
+**Upgrading from a local copy** — For local versions up to v1.1.0, use the link above once. If you see two helpers, disable the older one. Keep automatic updates enabled in Tampermonkey. It periodically checks GitHub for a higher version and updates according to your settings. You can also check for updates manually from its menu.
+
+## Controls
+
+![Day 16 preview](docs/en.png)
+
+| Control | Action |
+| --- | --- |
+| Scan | Open the table scroll and turn to the newest riddle without clicking puzzle targets. |
+| Solve | Work on the current puzzle only. |
+| Continue | Follow new scrolls in order. Stop on dialogs, unknown clues or missing feedback. |
+| Stop / Esc | Cancel further actions. Previous clicks remain in effect. |
+| Title | Drag to reposition, double-click to reset to the lower right, or hide the panel. |
+
+Keep the tab in the foreground and avoid clicking the map while the helper runs. Check and dismiss a gift before choosing Continue again.
+
+**Progress and rewards** use separate signals. The progress bar follows scroll order and new gifts observed during this session. A solved-looking map is an estimate. An old gift, a vanished object or a click count cannot prove delivery. Check your [Klei transaction history](https://accounts.klei.com/account/transactions).
+
+## Coverage
+
+| Days | Puzzles |
+| --- | --- |
+| 1–5 | Crates, berry bushes, Tallbird eggs, rabbits, gingerbread houses |
+| 6–10 | Gold veins, logs, snowball buckets, pig houses, beehives |
+| 11–15 | Merms, hounds, campfires, mushrooms, Bearger |
+| 16 | Rescue the calves. Repeatedly tap the two fur piles by the herd on the right and the one at the lower left. |
+
+Map landmarks and visual states were measured on a completed board. Clues were checked against [Klei’s localization catalog](https://github.com/kleientertainment/FindersFeastLocale). Gameplay references include the [Steam community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) and [Keylol walkthrough](https://keylol.com/t1056982-1-1). No game artwork is bundled.
+
+All 16 flows passed local simulations. We located three piles on the live map and verified that the first one on the right revealed a calf. A complete live run and reward delivery remain unverified. Simulations cannot establish whether the live game accepts every click. Days 3 and 6 rely on temporary item ordering. Day 15 looks for a new object after crafting. Static map evidence is inconclusive on days 5 and 12. If needed, finish a step manually and scan again. New riddles need new rules.
+
+## Troubleshooting
+
+- **No panel** — Check whether the script is enabled and the extension can run on this site. Refresh the page. Only English and Simplified Chinese riddles are recognized.
+- **Unexpected result** — Close the gift or book, let the map load and check Riddle and activity.
+- **Privacy** — Only the panel position and language are stored locally. The userscript reads no account credentials and makes no direct requests to reward endpoints.
+
+## Development
+
+Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The tests use a local simulated map with all external requests blocked.
+
+## Changelog
+
+**1.1.1** — Added a direct GitHub installation link and enabled periodic updates through Tampermonkey.
+
+**1.1.0** — Added bilingual detection, automatic rescue and a calf counter for day 16. The helper skips rescued calves, pauses after 32 unsuccessful taps per pile and stops on an unfamiliar scroll.
+
+**1.0.2** — The panel compensates when you zoom out to view the map. Dragging, folding and resizing keep it inside the window. Run `node tests/zoom.cjs` to check zoom and drag behavior.
+
+**1.0.1** — If Bearger is awake and its scroll is still the last one, the panel reports that the next scroll is unavailable. Scan labels an unknown clue as day 16 only when day 15 immediately precedes it. The panel shows the clue and stops without clicking map targets.
+
+**1.0.0** — Initial standalone version with map landmarks, bilingual clue matching, single and continuous solving, draggable controls, activity log and cancellation.

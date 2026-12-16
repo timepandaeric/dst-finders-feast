@@ -1,0 +1,260 @@
+// Run with Node.js and playwright-core installed. All pages below are local fixtures.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.resolve(__dirname, '../finders-feast.user.js'),'utf8');
+const anchors = [...source.split('const landmarks = [')[1].split('].map(row')[0].matchAll(/'([0-9., ]*)'/g)]
+  .map(m => m[1] ? m[1].split(' ').map(pair => pair.split(',').map(Number)) : []);
+const hints = ['','planks sand','globes sixteen','fragile glare','carrots hole','gumdrops knocks','stones tool','tall sideways','ammunition round','rickety lit','combs duo','fins upright','fang lullaby','smoke poke','gills dozen','hibernating beastie','A roam on the plains, our calves need extracting!','Another riddle'];
+const zh = ['','木板条 沙滩','球球 十六','地上 妈妈','长耳朵 洞','软糖 三声','石头 工具','耸立 横躺','弹药 圆球','木板房 点亮','蜂窝 两只','鱼鳍 站直','獠牙 摇篮','烟熏 点亮','菇 一打','冬眠 轰隆'];
+const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>body{margin:0;background:#e9e6da}#openmap{position:relative;width:4000px;height:4000px}
+.panel-background{position:absolute;inset:0}.dynamic-element{position:absolute;width:28px;height:28px;pointer-events:none}
+#opengift,#openscroll{position:fixed;top:0;left:0;background:white}</style>
+<div id="openmap"><div class="panel-background"></div></div>
+<div id="openscroll" hidden><div id="scroll-line-container"></div><button id="arrow-left"></button><button id="arrow-right"></button><button id="close-button"></button></div>
+<div id="opengift" hidden>gift</div></html>`;
+
+function fixture({anchors,hints,zh}) {
+  const byId = name => document.getElementById(name);
+  let current, view, held, charges, count, steps;
+  const box = byId('openmap');
+  const next = byId('arrow-right');
+  const back = byId('arrow-left');
+  const original = window.setTimeout.bind(window);
+  const time = performance.now.bind(performance);
+  performance.now = () => time()*65;
+  window.setTimeout = (fn,ms) => original(fn,ms >= 60 ? 2 : ms);
+  function item(point,key,role) {
+    const el = document.createElement('div');
+    el.className='dynamic-element';
+    el.dataset.role=role;
+    el.style.left=point[0]+'%'; el.style.top=point[1]+'%';
+    el.style.backgroundImage='url(/static/'+key+')';
+    box.append(el);
+    return el;
+  }
+  function show() {
+    byId('openscroll').hidden=false;
+    byId('scroll-line-container').textContent=(view % 2 && view<=15 ? zh : hints)[view];
+    next.disabled = view===current;
+    back.disabled = view===1;
+  }
+  next.onclick=()=>{ view++;show(); };
+  back.onclick=()=>{ view--;show(); };
+  byId('close-button').onclick=()=>{byId('openscroll').hidden=true;};
+  window.results=[]; window.actions=[];
+  window.setup=(n,options={})=>{
+    current=n; view=options.older ? 1 : n;
+    held=!!options.held; charges=0; steps=0; count=0;
+    byId('openscroll').hidden=true;byId('opengift').hidden=!options.gift;
+    box.querySelectorAll('.dynamic-element').forEach(el=>el.remove());
+    item([47.9,49],'12345678','scroll').id='scroll';
+    if (n>16) {
+      if (options.open) show();
+      return;
+    }
+    if (n===3 || n===6) item(anchors[n-1][0],'11111111','decoy');
+    anchors[n].forEach((point,i)=>{
+      let key='AA0000'+String(i).padStart(2,'0');
+      if (n===12) key='92F59F5D';
+      if (n===15 && i===3) key='0B8A5FAC';
+      if (n===2 && i<(options.cleared||0)) key='A3EB41CC';
+      if (n===15 && options.awake && i===4) key='30639F07';
+      if (n===16) key=i<(options.rescued||0) ? 'BE779703' : 'E17848BF';
+      item(point,key,'target').index=i;
+    });
+    if (n===16) {
+      count=options.rescued||0;
+      item([83.8,54],'5B121A8C','decoy');
+      item([5,83],'66EC1E1C','decoy');
+      item([42,42],'E17848BF','decoy');
+    }
+    if(n===3) for(let i=0;i<(held?6:7);i++) item([5+i*5,70],'ABCD1234','egg');
+    if(n===6) item([88,47],'1234ABCD','pick');
+    if(n===3 || n===6) item(anchors[n+1][0],'11111111','decoy');
+    if(n===2) item([51,71],'11111111','decoy');
+    if(options.open) show();
+  };
+  function finish() {
+    results.push(current);
+    if(window.reward) byId('opengift').hidden=false;
+    else setup(current+1);
+  }
+  box.querySelector('.panel-background').onclick=e=>{
+    const el=[...box.querySelectorAll('.dynamic-element')].find(el=>{
+      const r=el.getBoundingClientRect();
+      return e.clientX>=r.x && e.clientX<=r.right && e.clientY>=r.y && e.clientY<=r.bottom;
+    });
+    if (el?.id==='scroll'){show();return;}
+    actions.push([current,el?.dataset.role,el?.index]);
+    if(window.breakAt===actions.length) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    if(!el || el.dataset.role==='decoy' || window.freeze) return;
+    if (current===3 && el.dataset.role==='egg') {if(!held){held=true;el.remove();}return;}
+    if (current===6 && el.dataset.role==='pick') {charges=15;return;}
+    if (current===3) {if(!held)return;held=false;}
+    if (current===6 && !charges--) return;
+    if (current===7) {if(++steps===4)finish();return;}
+    if (current===10) {
+      const [x,y]=anchors[10][el.index];
+      item([x+2,y+1],'8F19039C','bee').classList.add('floating-bee');
+      if(++steps===10)finish();
+      return;
+    }
+    if (current===15) {
+      if (el.dataset.role==='crafted'){finish();return;}
+      if (el.index!==steps) return;
+      if (++steps===4) item([20,62],'CAB01234','crafted');
+      return;
+    }
+    if (current===16) {
+      if (!el.style.backgroundImage.includes('E17848BF')) throw Error('Already rescued');
+      el.taps=(el.taps||0)+1;
+      if (el.taps===[13,7,18][el.index]) {
+        el.style.backgroundImage='url(/static/BE779703)';
+        if (++count===3) finish();
+      }
+      return;
+    }
+    if(current===5 && e.clientY < el.getBoundingClientRect().top+19)return;
+    el.taps=(el.taps||0)+1;
+    if (el.taps<({1:4,5:3,6:5,11:3}[current]||1)) return;
+    const end={1:'D71124E4',2:'A3EB41CC',3:'D3FE5E17',4:'0AC3B47B',6:'5DFEFD12',8:'5B8C9C2A',9:'27E4923A',11:'A123E099',13:'64FEC2E3',14:'D08E961A'};
+    if (end[current]) el.style.backgroundImage='url(/static/'+end[current]+')';
+    if (++count===anchors[current].length)finish();
+  };
+  setup(1);
+}
+
+(async()=>{
+  assert.deepEqual(anchors.map(a=>a.length),[0,11,16,7,9,5,12,15,9,7,5,6,6,8,12,5,3]);
+  assert.deepEqual(anchors[16],[[88,57.3],[90.61,59.1],[1,85.6]]);
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const page=await browser.newPage({viewport:{width:920,height:640}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(String(e)));
+    await page.route('**/*',r=>r.request().resourceType()==='document' ?
+      r.fulfill({contentType:'text/html',body:html}) : r.abort());
+    const init=async()=>{
+      await page.goto('https://fixture.invalid/');
+      await page.evaluate(fixture,{anchors,hints,zh});
+      await page.addScriptTag({content:source});
+    };
+    await init();
+    const panel=page.locator('#feast-navigator');
+    const control=id=>panel.locator('#'+id);
+    async function click(id) {
+      await control(id).click();
+      await page.waitForFunction(()=>document.querySelector('#feast-navigator').shadowRoot.getElementById('stop').disabled);
+      return control('message').innerText();
+    }
+    // Map measurements independent of the script's list; place the last bush outside the viewport.
+    await page.evaluate(()=>{
+      setup(2);
+      const map=document.querySelector('#openmap');
+      const points=[[56.7,35.9],[38.1,74.8],[83.3,92.2],[68.2,25.7],[31.1,34.3],[2.2,60.3],[3.1,49.4],[62.8,63.1],
+        [85.1,35.7],[81.5,56.2],[94.1,33.3],[20.2,26.7],[33.8,92.6],[88.4,87.5],[95.4,22.8],[15.7,86.3]];
+      map.style.width='2400px';map.style.height='2400px';
+      map.querySelectorAll('[data-role="target"]').forEach((el,i)=>{
+        el.style.left=points[i][0]+'%';el.style.top=points[i][1]+'%';
+        el.style.width='1.975%';el.style.height='1.925%';
+      });
+      window.scrollTo(700,1300);
+      window.reward=true;
+    });
+    assert.match(await click('one'),/新礼盒/);
+    const berries=await page.evaluate(()=>actions.map(a=>a[2]));
+    assert.equal(berries.length,16);
+    assert.equal(new Set(berries).size,16);
+    await init();
+    await page.evaluate(()=>{setup(2);window.freeze=true;});
+    assert.match(await click('one'),/没有观察到/);
+    assert.match(await control('progress').innerText(),/ 1 \/ 16/);
+    await init();
+    await page.evaluate(()=>setup(15,{older:true,awake:true}));
+    await click('scan');
+    assert.match(await control('heading').innerText(),/15/);
+    assert.match(await control('signal').innerText(),/疑似/);
+    await click('one');
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(16,{open:true,rescued:1}); window.reward=true;
+      document.querySelector('#scroll-line-container').textContent='平原上面来闲逛，小牛脱困要帮忙！';
+    });
+    assert.match(await click('one'),/新礼盒/);
+    assert.match(await control('heading').innerText(),/16.*小牛脱困/);
+    assert.match(await control('signal').innerText(),/3 \/ 3/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[...Array(7).fill(1),...Array(18).fill(2)]);
+    await init();
+    await page.evaluate(()=>setup(16,{rescued:3}));
+    assert.match(await click('one'),/暂未看到第 17 关/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(16);window.freeze=true;});
+    assert.match(await click('one'),/牛毛堆仍未变化/);
+    assert.equal(await page.evaluate(()=>actions.length),32);
+    await init();
+    await page.evaluate(()=>setup(17,{open:true}));
+    assert.match(await click('one'),/尚未适配/);
+    assert.match(await control('heading').innerText(),/17.*待适配/);
+    assert.equal(await control('guide').innerText(),hints[17]);
+    assert.equal(await page.locator('#scroll-line-container').innerText(),hints[17]);
+    assert.equal(await page.locator('#arrow-right').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>document.querySelector('#arrow-left').remove());
+    assert.match(await click('scan'),/无法确认关卡编号/);
+    assert.doesNotMatch(await control('heading').innerText(),/17/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await init();
+    await page.evaluate(()=>setup(2,{gift:true}));
+    assert.match(await click('all'),/现有礼盒/);
+    await page.evaluate(()=>setup(2,{cleared:15}));
+    await click('one');
+    assert.deepEqual(await page.evaluate(()=>actions),[[2,'target',15]]);
+    await init();
+    await page.evaluate(()=>{actions.length=0;setup(1);window.breakAt=1;});
+    assert.match(await click('all'),/已停止/);
+    assert.equal(await page.evaluate(()=>actions.length),1);
+    await page.evaluate(()=>{actions.length=0;window.breakAt=0;setup(3,{held:true});window.reward=true;});
+    assert.match(await click('one'),/新礼盒/);
+    assert.equal(await page.evaluate(()=>actions.length),13);
+    assert.equal(await page.evaluate(()=>actions[0][1]),'target');
+    const handle=await control('handle').boundingBox();
+    await page.mouse.move(handle.x+10,handle.y+8);
+    await page.mouse.down();
+    await page.mouse.move(handle.x-150,handle.y-90,{steps:4});
+    await page.mouse.up();
+    const moved=await panel.boundingBox();
+    assert(moved.x<470);
+    await init();
+    assert(Math.abs((await panel.boundingBox()).x-moved.x)<2);
+    await control('handle').dblclick();
+    await page.setViewportSize({width:320,height:425});
+    await control('fold').click();
+    assert.equal(await control('one').isVisible(),false);
+    await control('fold').click();
+    const size=await panel.boundingBox();
+    assert(size.x>=0 && size.x+size.width<=320);
+    await page.setViewportSize({width:920,height:640});
+    await page.evaluate(()=>setup(16,{open:true,rescued:1}));
+    await click('scan');
+    assert.match(await control('signal').innerText(),/1 \/ 3/);
+    if(process.env.PREVIEW_DIR) {
+      for (const file of ['zh','en']) {
+        if(file==='en'){await control('language').click();await click('scan');}
+        await panel.screenshot({path:path.join(process.env.PREVIEW_DIR,file+'.png')});
+      }
+    }
+    await init();
+    const msg=await click('all');
+    const run=await page.evaluate(()=>({results,wrong:actions.filter(a=>!a[1]||a[1]==='decoy'),taps:actions.length}));
+    console.log({msg,...run,errors});
+    assert.deepEqual(run.results,Array.from({length:16},(_,i)=>i+1));
+    assert.deepEqual(run.wrong,[]);
+    assert.deepEqual(errors,[]);
+    assert.match(msg,/未适配|Unsupported/);
+    assert.match(await control('heading').innerText(),/17/);
+    assert.ok(await page.locator('#openscroll').isHidden());
+    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 16 simulated levels, calf rescue, unknown scroll');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
