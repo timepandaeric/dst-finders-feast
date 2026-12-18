@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.1.1
+// @version      1.2.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 16 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–16 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 17 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–17 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -39,7 +39,8 @@
     ['营火', 'Campfires', /烟熏.*点亮|smoke.*poke/i],
     ['蘑菇', 'Mushrooms', /菇.*一打|gills.*dozen/i],
     ['叫醒熊獾', 'Wake Bearger', /冬眠.*轰隆|hibernating.*beastie/i],
-    ['小牛脱困', 'Rescue the calves', /平原.*小牛脱困|plains.*calves.*extracting/i]
+    ['小牛脱困', 'Rescue the calves', /平原.*小牛脱困|plains.*calves.*extracting/i],
+    ['树精守卫', 'Treeguards', /针叶林.*绿色丛中|coniferous.*greens/i]
   ];
 
   const instructions = [
@@ -59,7 +60,8 @@
     ['点燃 8 处营火。','Light all 8 campfires.'],
     ['收集 12 簇蘑菇，留意重叠处。','Gather 12 clusters, including the overlapping ones.'],
     ['收集 3 件道具，再使用科学机器。','Collect 3 items, then use the Science Machine.'],
-    ['反复点击牛毛堆，右侧两处，左下角一处。','Tap the two fur piles on the right and one in the lower left until the calves appear.']
+    ['反复点击牛毛堆，右侧两处，左下角一处。','Tap the two fur piles on the right and one in the lower left until the calves appear.'],
+    ['点击右上、左侧中部和右下的 3 只树精守卫。','Tap the 3 Treeguards at the top right, middle left and bottom right.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -81,7 +83,8 @@
     '87,22.9 63.1,31.6 16.1,35.1 35.5,46 89,50 54,61 18,75 78,85.7',
     '10.6,21 57.2,21 51,21.8 57.3,21.9 80.4,25.1 40.6,43.9 90.1,47.1 61,56.6 11,63.6 93.4,75.5 13.3,79.3 65,90.6',
     '71,19.6 87,41 91.5,76.9 24,64 15,61',
-    '88,57.3 90.61,59.1 1,85.6'
+    '88,57.3 90.61,59.1 1,85.6',
+    '96,25 -2.7,53 93,83'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -136,6 +139,12 @@
   }
   const furPile = 'E17848BF';
   const rescuedCalf = 'BE779703';
+  const treeKeys = ['31F616EC','4F76BC72','31F616EC'];
+  const isTree = (p,i) => p?.key === treeKeys[i];
+  function treeSignal() {
+    const count = locate(17,board()).filter(isTree).length;
+    return say('识别到树精 ','Located ') + count + ' / 3';
+  }
   function calfProgress() {
     const slots = locate(16,board());
     if (!slots.every(p => p && [furPile,rescuedCalf].includes(p.key))) return say('请核对牛群','Check the herds');
@@ -207,7 +216,7 @@
     try {
       if (openedHere) {
         tap({el:find('#scroll')},0.65,0.65);
-        requireThat(await waitFor(() => showing('openscroll') && clueText(), 3200),
+        requireThat(await waitFor(() => showing('openscroll') && clueText(), 8500),
           '卷轴未打开，请手动点桌面卷轴后再检测。','Open the scroll on the table and scan again.');
       }
       await sleep(240);
@@ -411,12 +420,22 @@
         }
       });
     }
+    async function treeguards() {
+      requireThat(fixed.some(isTree), '未匹配到树精守卫，请核对地图或奖励记录。','No matching Treeguards. Check the map or Klei history.');
+      await loop(fixed.length, async i => {
+        const tree = get(i);
+        if (!isTree(fixed[i],i) || !isTree(tree,i)) return;
+        // The left sprite starts outside the board. Aim inside the trunk on the map side.
+        await hit(tree,label(i),i === 1 ? 0.63 : 0.48,0.46,650);
+      });
+    }
     return async () => {
       requireThat(fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 3) await eggs();
       else if (n === 6) await mine();
       else if (n === 15) await wake();
       else if (n === 16) await rescueCalves();
+      else if (n === 17) await treeguards();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -578,12 +597,13 @@
       scan:say('检测','Scan'), one:say('解当前关','Solve'), all:say('连续补关','Continue'),
       stop:say('停止','Stop'), recent:say('卷轴和操作记录','Riddle and activity'),
       list:say('关卡列表','Puzzles'), records:say('Klei 奖励记录 ↗','Klei history ↗'),
-      hint:say('Esc 停止','Esc to stop') + ' · v1.1.1',
+      hint:say('Esc 停止','Esc to stop') + ' · v1.2.0',
       heading: pendingDay ? say('第 ' + pendingDay + ' 关 · 待适配','Day ' + pendingDay + ' · Pending') :
         day ? title(day) : say('等待读取卷轴','Waiting for scroll'),
       guide: day < 0 ? lastClue : day > 0 ? instructions[day][chinese ? 0 : 1] : '',
       progress:say('已确认通过 ','Confirmed ') + passed + ' / ' + supported,
-      signal: day === 16 ? calfProgress() : rewardSeen ? say('已见新礼盒','Gift seen') : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
+      signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
+        day === 17 ? treeSignal() : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
     for (const id of ['scan','all','one']) ui(id).disabled = !!task;

@@ -14,7 +14,7 @@ An unofficial userscript for the [Finder’s Feast](https://findersfeast.klei.co
 
 ## Controls
 
-![Day 16 preview](docs/en.png)
+![Day 17 preview](docs/en.png)
 
 | Control | Action |
 | --- | --- |
@@ -36,10 +36,11 @@ Keep the tab in the foreground and avoid clicking the map while the helper runs.
 | 6–10 | Gold veins, logs, snowball buckets, pig houses, beehives |
 | 11–15 | Merms, hounds, campfires, mushrooms, Bearger |
 | 16 | Rescue the calves. Repeatedly tap the two fur piles by the herd on the right and the one at the lower left. |
+| 17 | [Treeguards](https://dontstarve.wiki.gg/wiki/Finder%27s_Feast_Puzzles#Day_17). Tap one each at the top right, middle left and bottom right. |
 
 Map landmarks and visual states were measured on a completed board. Clues were checked against [Klei’s localization catalog](https://github.com/kleientertainment/FindersFeastLocale). Gameplay references include the [Steam community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) and [Keylol walkthrough](https://keylol.com/t1056982-1-1). No game artwork is bundled.
 
-All 16 flows passed local simulations. We located three piles on the live map and verified that the first one on the right revealed a calf. A complete live run and reward delivery remain unverified. Simulations cannot establish whether the live game accepts every click. Days 3 and 6 rely on temporary item ordering. Day 15 looks for a new object after crafting. Static map evidence is inconclusive on days 5 and 12. If needed, finish a step manually and scan again. New riddles need new rules.
+All 17 flows passed local simulations. The day 17 clue and three Treeguard locations were checked on the live map. The count shows how many Treeguards the helper recognizes. It cannot confirm completion by itself. On day 16, we located three piles on the live map and verified that the first one on the right revealed a calf. A complete live run and reward delivery remain unverified. Simulations cannot establish whether the live game accepts every click. Days 3 and 6 rely on temporary item ordering. Day 15 looks for a new object after crafting. Static map evidence is inconclusive on days 5 and 12. If needed, finish a step manually and scan again. New riddles need new rules.
 
 ## Troubleshooting
 
@@ -52,6 +53,8 @@ All 16 flows passed local simulations. We located three piles on the live map an
 Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The tests use a local simulated map with all external requests blocked.
 
 ## Changelog
+
+**1.2.0** — Added day 17 in both languages for Solve and Continue. The helper matches Treeguards by position and appearance and skips mismatches. It now waits longer for the scroll to open on slow connections.
 
 **1.1.1** — Added a direct GitHub installation link and enabled periodic updates through Tampermonkey.
 
