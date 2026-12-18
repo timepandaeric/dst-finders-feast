@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.2.0
+// @version      1.3.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with the first 17 Finder's Feast puzzles.
@@ -19,6 +19,8 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
+  const version = '1.3.0';
+  const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
   // Do not infer a level from the date or the number of objects on screen.
@@ -536,7 +538,7 @@
       header{padding:12px 13px;background:#213d36;border-bottom:1px solid #ffffff14}
       #handle{flex:1;cursor:grab;white-space:nowrap;touch-action:none;user-select:none;font-size:15px;font-weight:700}
       #handle::before{content:'⠿';color:#e9c479;font-size:17px;margin-right:7px}
-      main{padding:14px}
+      main{padding:14px;container-type:inline-size}
       section.small{width:max-content}
       .small main,.small #language{display:none}
       h2{font-size:20px;line-height:1.35;color:#f7d78c;margin:0 0 6px}
@@ -562,7 +564,15 @@
       summary{cursor:pointer;padding:4px 0}
       ol{padding-left:22px;margin:6px 0;max-height:152px;overflow:auto}
       #log{white-space:pre-line;overflow:auto;max-height:130px;overflow-wrap:anywhere}
-      footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff21;margin-top:10px;padding-top:10px}
+      footer,#updates{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+      footer{border-top:1px solid #ffffff21;margin-top:10px;padding-top:10px}
+      #checkUpdate{font-size:12px;padding:4px 7px}
+      @container (max-width:305px){#hint{display:none}}
+      #updates{font-size:12px;color:#c3d8ce;margin-top:8px;overflow-wrap:anywhere}
+      #updates[hidden],#install[hidden]{display:none}
+      #updates.available{border-radius:8px;background:#2b473f;padding:8px 10px;color:#ffdfa0}
+      #install{background:#f3d189;color:#222820;padding:5px 9px;border-radius:6px;font-weight:700}
+      .small #handle.available::after{content:' ↑';color:#f3d189}
       a{color:#f3d189;text-decoration:none}
       a:hover{text-decoration:underline}
     </style>
@@ -576,13 +586,81 @@
         <p role="status" id="message"></p>
         <details><summary id="recent"></summary><div id="log"></div></details>
         <details><summary id="list"></summary><ol id="days"></ol></details>
-        <footer><span id="hint"></span><a id="records" href="https://accounts.klei.com/account/transactions" target="_blank" rel="noopener noreferrer"></a></footer>
+        <div id="updates" role="status" hidden><span id="updateText"></span><a id="install" target="_blank" rel="noopener noreferrer" hidden></a></div>
+        <footer><span><span id="hint"></span><span id="version"></span></span><button id="checkUpdate"></button><a id="records" href="https://accounts.klei.com/account/transactions" target="_blank" rel="noopener noreferrer"></a></footer>
       </main>
     </section>`;
   document.body.append(host);
   const ui = id => shadow.getElementById(id);
   const box = shadow.querySelector('section');
   const status = s => { ui('message').textContent = s; };
+  // The check only reads metadata. Installation always goes through the fixed userscript link.
+  const cacheKey = 'feast.navigator.update.' + version;
+  const validVersion = value => typeof value === 'string' && /^\d{1,8}\.\d{1,8}\.\d{1,8}$/.test(value);
+  function newer(remote) {
+    const local = version.split('.').map(Number);
+    const delta = remote.split('.').map((n,i) => Number(n) - local[i]);
+    return delta.find(n => n !== 0) > 0;
+  }
+  let checking = false, latest = '', updateMessage = '';
+  ui('install').href = installURL;
+  function showUpdate() {
+    const available = !!latest && newer(latest);
+    const button = ui('checkUpdate');
+    button.disabled = checking;
+    button.textContent = checking ? say('检查中…','Checking…') : say('检查更新','Check updates');
+    ui('handle').classList.toggle('available',available);
+    ui('updates').classList.toggle('available',available);
+    ui('updates').hidden = !available && !updateMessage;
+    ui('install').hidden = !available;
+    ui('install').textContent = say('立即更新 ↗','Update now ↗');
+    const info = available ? say('发现新版 v','New version v') + latest : '';
+    const message = updateMessage === 'error' ? say('检查失败，请稍后重试。','Check failed. Try again later.') :
+      updateMessage === 'current' ? say('当前已是最新版本。','You’re up to date.') : '';
+    ui('updateText').textContent = [info,message].filter(Boolean).join(' · ');
+  }
+  async function checkUpdate(manual) {
+    if (checking) return;
+    if (!manual) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey));
+        const age = Date.now() - saved?.at;
+        if (age >= 0 && age < 3600000 && validVersion(saved.latest)) {
+          latest = saved.latest;
+          showUpdate();
+          return;
+        }
+      } catch {}
+    }
+    checking = true;
+    updateMessage = '';
+    showUpdate();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),12000);
+    try {
+      const response = await fetch(installURL,{
+        cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
+      });
+      if (!response.ok) throw Error('Update unavailable');
+      const body = await response.text();
+      const end = body.indexOf('// ==/UserScript==');
+      if (end < 0) throw Error('Incomplete metadata');
+      const header = body.slice(0,end);
+      const remote = header.match(/^\/\/ @version[ \t]+(\S+)[ \t]*$/m)?.[1];
+      if (!header.startsWith('// ==UserScript==') || !validVersion(remote) ||
+          header.match(/^\/\/ @downloadURL[ \t]+(\S+)/m)?.[1] !== installURL) throw Error('Bad metadata');
+      latest = remote;
+      if (manual && !newer(latest)) updateMessage = 'current';
+      try { localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),latest})); } catch {}
+    } catch {
+      if (manual) updateMessage = 'error';
+    } finally {
+      clearTimeout(timeout);
+      checking = false;
+      showUpdate();
+    }
+  }
+  ui('checkUpdate').onclick = () => checkUpdate(true);
   const log = [];
   function note(message) {
     log.unshift(message);
@@ -597,7 +675,7 @@
       scan:say('检测','Scan'), one:say('解当前关','Solve'), all:say('连续补关','Continue'),
       stop:say('停止','Stop'), recent:say('卷轴和操作记录','Riddle and activity'),
       list:say('关卡列表','Puzzles'), records:say('Klei 奖励记录 ↗','Klei history ↗'),
-      hint:say('Esc 停止','Esc to stop') + ' · v1.2.0',
+      hint:say('Esc 停止','Esc to stop') + ' · ', version:'v' + version,
       heading: pendingDay ? say('第 ' + pendingDay + ' 关 · 待适配','Day ' + pendingDay + ' · Pending') :
         day ? title(day) : say('等待读取卷轴','Waiting for scroll'),
       guide: day < 0 ? lastClue : day > 0 ? instructions[day][chinese ? 0 : 1] : '',
@@ -606,6 +684,7 @@
         day === 17 ? treeSignal() : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
+    showUpdate();
     for (const id of ['scan','all','one']) ui(id).disabled = !!task;
     ui('stop').disabled = !task;
     ui('handle').title = say('拖动面板，双击复位','Drag to move, double-click to reset');
@@ -672,7 +751,7 @@
   window.addEventListener('resize',fitPanel);
   for (const event of ['pointerdown','mousedown','click','dblclick','touchstart','wheel'])
     host.addEventListener(event,e => e.stopPropagation());
-  ui('fold').onclick = () => { box.classList.toggle('small'); draw(); };
+  ui('fold').onclick = () => { box.classList.toggle('small'); draw(); fitPanel(); };
   ui('language').onclick = () => {
     chinese = !chinese; save(); draw();
     if (!task) status(day ? scanMessage() : say('点击检测读取卷轴。','Scan to read the riddle.'));
@@ -699,4 +778,5 @@
   });
   watch.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','style']});
   observe();
+  if (location.hostname === 'findersfeast.klei.com') checkUpdate(false);
 })();

@@ -12,6 +12,12 @@ An unofficial userscript for the [Finder’s Feast](https://findersfeast.klei.co
 
 **Upgrading from a local copy** — For local versions up to v1.1.0, use the link above once. If you see two helpers, disable the older one. Keep automatic updates enabled in Tampermonkey. It periodically checks GitHub for a higher version and updates according to your settings. You can also check for updates manually from its menu.
 
+### Checking for updates
+
+Starting with v1.3.0, the helper checks the version in the GitHub userscript header when you open or reload the event. Successful checks are cached for one hour. Select **Check updates** in the footer to bypass the local cache. GitHub may cache a new release for a few minutes.
+
+When a newer version appears, select **Update now**, confirm in Tampermonkey and reload the event. A failed background check leaves gameplay uninterrupted. You can retry manually. Tampermonkey’s own scheduled updates still work independently.
+
 ## Controls
 
 ![Day 17 preview](docs/en.png)
@@ -46,13 +52,17 @@ All 17 flows passed local simulations. The day 17 clue and three Treeguard locat
 
 - **No panel** — Check whether the script is enabled and the extension can run on this site. Refresh the page. Only English and Simplified Chinese riddles are recognized.
 - **Unexpected result** — Close the gift or book, let the map load and check Riddle and activity.
-- **Privacy** — Only the panel position and language are stored locally. The userscript reads no account credentials and makes no direct requests to reward endpoints.
+- **Privacy** — Local storage holds the panel position, language, last successful check time and version. The check requests the public script from GitHub without cookies, account details or game progress. It does not execute the downloaded code. The userscript reads no account credentials and makes no direct requests to reward endpoints.
 
 ## Development
 
 Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The tests use a local simulated map with all external requests blocked.
 
+Run `node tests/updates.cjs` to test version comparisons, caching, timeouts and update notifications.
+
 ## Changelog
+
+**1.3.0** — Added startup and manual update checks with an installation link for new versions. Fixed panel positioning when expanding on narrow screens.
 
 **1.2.0** — Added day 17 in both languages for Solve and Continue. The helper matches Treeguards by position and appearance and skips mismatches. It now waits longer for the scroll to open on slow connections.
 
