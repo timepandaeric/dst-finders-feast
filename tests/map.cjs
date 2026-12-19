@@ -6,7 +6,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.resolve(__dirname, '../finders-feast.user.js'),'utf8');
 const anchors = [...source.split('const landmarks = [')[1].split('].map(row')[0].matchAll(/'([0-9., -]*)'/g)]
   .map(m => m[1] ? m[1].split(' ').map(pair => pair.split(',').map(Number)) : []);
-const hints = ['','planks sand','globes sixteen','fragile glare','carrots hole','gumdrops knocks','stones tool','tall sideways','ammunition round','rickety lit','combs duo','fins upright','fang lullaby','smoke poke','gills dozen','hibernating beastie','A roam on the plains, our calves need extracting!','Some coniferous friends!\namongst all the greens!', 'Another riddle'];
+const hints = ['','planks sand','globes sixteen','fragile glare','carrots hole','gumdrops knocks','stones tool','tall sideways','ammunition round','rickety lit','combs duo','fins upright','fang lullaby','smoke poke','gills dozen','hibernating beastie','A roam on the plains, our calves need extracting!','Some coniferous friends!\namongst all the greens!', 'What are all those bubbles?\nCome visit these marshes,\nmake us come up for air!', 'Another riddle'];
 const zh = ['','木板条 沙滩','球球 十六','地上 妈妈','长耳朵 洞','软糖 三声','石头 工具','耸立 横躺','弹药 圆球','木板房 点亮','蜂窝 两只','鱼鳍 站直','獠牙 摇篮','烟熏 点亮','菇 一打','冬眠 轰隆'];
 const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <style>body{margin:0;background:#e9e6da}#openmap{position:relative;width:4000px;height:4000px}
@@ -51,7 +51,7 @@ function fixture({anchors,hints,zh}) {
     byId('openscroll').hidden=true;byId('opengift').hidden=!options.gift;
     box.querySelectorAll('.dynamic-element').forEach(el=>el.remove());
     item([47.9,49],'12345678','scroll').id='scroll';
-    if (n>17) {
+    if (n>18) {
       if (options.open) show();
       return;
     }
@@ -64,7 +64,12 @@ function fixture({anchors,hints,zh}) {
       if (n===15 && options.awake && i===4) key='30639F07';
       if (n===16) key=i<(options.rescued||0) ? 'BE779703' : 'E17848BF';
       if (n===17) key=i===1 ? '4F76BC72' : '31F616EC';
+      if (n===18) key=i<(options.surfaced||0) ? 'C0FFEE00' : [1,3,6,7].includes(i) ? '9C4351ED' : '32A547B3';
       const target=item(point,key,'target');
+      if (n===18) {
+        target.style.width='2.1125%';
+        target.style.height='0.8625%';
+      }
       target.index=i;
       if (n===17) {
         target.style.width='6.075%';
@@ -79,6 +84,12 @@ function fixture({anchors,hints,zh}) {
         first.style.backgroundImage='url(/static/DEADBEEF)';
         count=1;
       }
+    }
+    if (n===18) {
+      count=options.surfaced||0;
+      item([44.8,23.1],'A123E099','decoy');
+      item([66,45],'9C4351ED','decoy');
+      item([85.2,67.1],'32A547B3','decoy');
     }
     if (n===16) {
       count=options.rescued||0;
@@ -123,6 +134,15 @@ function fixture({anchors,hints,zh}) {
       if (++steps===4) item([20,62],'CAB01234','crafted');
       return;
     }
+    if (current===18) {
+      const r=el.getBoundingClientRect();
+      const x=(e.clientX-r.x)/r.width, y=(e.clientY-r.y)/r.height;
+      if (x<0.35 || x>0.65 || y<0.55 || y>0.8) throw Error('Missed bubble');
+      if (el.style.backgroundImage.includes('C0FFEE00')) throw Error('Already surfaced');
+      el.style.backgroundImage='url(/static/C0FFEE00)';
+      if (++count===9) finish();
+      return;
+    }
     if (current===17) {
       const r=box.getBoundingClientRect();
       if (e.clientX<r.left || e.clientX>=r.right) throw Error('Outside board');
@@ -151,7 +171,8 @@ function fixture({anchors,hints,zh}) {
 }
 
 (async()=>{
-  assert.deepEqual(anchors.map(a=>a.length),[0,11,16,7,9,5,12,15,9,7,5,6,6,8,12,5,3,3]);
+  assert.deepEqual(anchors.map(a=>a.length),[0,11,16,7,9,5,12,15,9,7,5,6,6,8,12,5,3,3,9]);
+  assert.deepEqual(anchors[18],[[44.5,22.4],[37.6,27.4],[36.2,27.9],[45.3,31.8],[44.4,32.8],[48.4,33.6],[51.5,34.5],[45.8,34.7],[86.3,66]]);
   assert.deepEqual(anchors[17],[[96,25],[-2.7,53],[93,83]]);
   assert.deepEqual(anchors[16],[[88,57.3],[90.61,59.1],[1,85.6]]);
   const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -195,7 +216,7 @@ function fixture({anchors,hints,zh}) {
     await init();
     await page.evaluate(()=>{setup(2);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
-    assert.match(await control('progress').innerText(),/ 1 \/ 17/);
+    assert.match(await control('progress').innerText(),/ 1 \/ 18/);
     await init();
     await page.evaluate(()=>setup(15,{older:true,awake:true}));
     await click('scan');
@@ -233,18 +254,39 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(17);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
     assert.equal(await page.evaluate(()=>actions.length),3);
-    assert.match(await control('progress').innerText(),/16 \/ 17/);
+    assert.match(await control('progress').innerText(),/16 \/ 18/);
     await init();
-    await page.evaluate(()=>setup(18,{open:true}));
+    await page.evaluate(()=>{
+      setup(18,{open:true,surfaced:4});
+      document.querySelector('#scroll-line-container').textContent='那些泡泡是个啥？\n快来沼泽走一趟，\n让咱上来透口气！';
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('heading').innerText(),/18.*沼泽气泡/);
+    assert.match(await control('signal').innerText(),/5 \/ 9/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    assert.match(await click('one'),/新礼盒/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[4,5,6,7,8]);
+    assert.match(await control('progress').innerText(),/18 \/ 18/);
+    await init();
+    await page.evaluate(()=>setup(18,{surfaced:9}));
+    assert.match(await click('one'),/未识别到气泡/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(18);window.freeze=true;});
+    assert.match(await click('one'),/没有观察到/);
+    assert.equal(await page.evaluate(()=>actions.length),9);
+    assert.match(await control('progress').innerText(),/17 \/ 18/);
+    await init();
+    await page.evaluate(()=>setup(19,{open:true}));
     assert.match(await click('one'),/尚未适配/);
-    assert.match(await control('heading').innerText(),/18.*待适配/);
-    assert.equal(await control('guide').innerText(),hints[18]);
-    assert.equal(await page.locator('#scroll-line-container').innerText(),hints[18]);
+    assert.match(await control('heading').innerText(),/19.*待适配/);
+    assert.equal(await control('guide').innerText(),hints[19]);
+    assert.equal(await page.locator('#scroll-line-container').innerText(),hints[19]);
     assert.equal(await page.locator('#arrow-right').isDisabled(),true);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await page.evaluate(()=>document.querySelector('#arrow-left').remove());
     assert.match(await click('scan'),/无法确认关卡编号/);
-    assert.doesNotMatch(await control('heading').innerText(),/18/);
+    assert.doesNotMatch(await control('heading').innerText(),/19/);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await init();
     await page.evaluate(()=>setup(2,{gift:true}));
@@ -283,6 +325,9 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>setup(17,{open:true}));
     await click('scan');
     assert.match(await control('signal').innerText(),/3 \/ 3/);
+    await page.evaluate(()=>setup(18,{open:true}));
+    await click('scan');
+    assert.match(await control('signal').innerText(),/9 \/ 9/);
     if(process.env.PREVIEW_DIR) {
       for (const file of ['zh','en']) {
         if(file==='en'){await control('language').click();await click('scan');}
@@ -293,12 +338,12 @@ function fixture({anchors,hints,zh}) {
     const msg=await click('all');
     const run=await page.evaluate(()=>({results,wrong:actions.filter(a=>!a[1]||a[1]==='decoy'),taps:actions.length}));
     console.log({msg,...run,errors});
-    assert.deepEqual(run.results,Array.from({length:17},(_,i)=>i+1));
+    assert.deepEqual(run.results,Array.from({length:18},(_,i)=>i+1));
     assert.deepEqual(run.wrong,[]);
     assert.deepEqual(errors,[]);
     assert.match(msg,/未适配|Unsupported/);
-    assert.match(await control('heading').innerText(),/18/);
+    assert.match(await control('heading').innerText(),/19/);
     assert.ok(await page.locator('#openscroll').isHidden());
-    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 17 simulated levels, calf rescue, edge Treeguards, unknown scroll');
+    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 18 simulated levels, marsh bubbles, calf rescue, edge Treeguards, unknown scroll');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
