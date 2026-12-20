@@ -20,7 +20,7 @@ When a newer version appears, select **Update now**, confirm in Tampermonkey and
 
 ## Controls
 
-![Day 18 preview](docs/en.png)
+![Day 19 preview](docs/en.png)
 
 | Control | Action |
 | --- | --- |
@@ -44,10 +44,13 @@ Keep the tab in the foreground and avoid clicking the map while the helper runs.
 | 16 | Rescue the calves. Repeatedly tap the two fur piles by the herd on the right and the one at the lower left. |
 | 17 | [Treeguards](https://dontstarve.wiki.gg/wiki/Finder%27s_Feast_Puzzles#Day_17). Tap one each at the top right, middle left and bottom right. |
 | 18 | Marsh bubbles. Tap 8 bubble clusters in the upper marsh and 1 in the separate pond at the lower right to bring the Merms to the surface. |
+| 19 | [Attract crows](https://keylol.com/t1058632-1-1). Tap the seeds on the right, lower right and lower left until crows land beside each pile. |
 
 Map landmarks and visual states were measured on a completed board. Clues were checked against [Klei’s localization catalog](https://github.com/kleientertainment/FindersFeastLocale). Gameplay references include the [Steam community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) and [Keylol walkthrough](https://keylol.com/t1056982-1-1). No game artwork is bundled.
 
-All 18 flows passed local simulations. For day 18, we checked the Chinese scroll, all nine locations and both bubble images on the live map. The panel counts visible matches. If no bubbles are detected, check the map and your reward history. The day 17 clue and three Treeguard locations were checked on the live map. The count shows how many Treeguards the helper recognizes. It cannot confirm completion by itself. On day 16, we located three piles on the live map and verified that the first one on the right revealed a calf. A complete live run and reward delivery remain unverified. Simulations cannot establish whether the live game accepts every click. Days 3 and 6 rely on temporary item ordering. Day 15 looks for a new object after crafting. Static map evidence is inconclusive on days 5 and 12. If needed, finish a step manually and scan again. New riddles need new rules.
+All 19 flows passed local simulations. On day 19, we verified the latest scroll and all three seed locations on the live map. The first pile remained visible after three crows landed. The panel counts piles with nearby crows. The other two piles and the reward remain unverified.
+
+For day 18, we checked the Chinese scroll, all nine locations and both bubble images on the live map. The panel counts visible matches. If no bubbles are detected, check the map and your reward history. The day 17 clue and three Treeguard locations were checked on the live map. The count shows how many Treeguards the helper recognizes. It cannot confirm completion by itself. On day 16, we located three piles on the live map and verified that the first one on the right revealed a calf. A complete live run and reward delivery remain unverified. Simulations cannot establish whether the live game accepts every click. Days 3 and 6 rely on temporary item ordering. Day 15 looks for a new object after crafting. Static map evidence is inconclusive on days 5 and 12. If needed, finish a step manually and scan again. New riddles need new rules.
 
 ## Troubleshooting
 
@@ -62,6 +65,8 @@ Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The te
 Run `node tests/updates.cjs` to test version comparisons, caching, timeouts and update notifications.
 
 ## Changelog
+
+**1.5.0** — Added bilingual day 19 support for Solve and Continue. The helper skips piles with nearby crows, waits for the map to respond and stops after 32 attempts per pile.
 
 **1.4.0** — Added day 18 in both languages for Solve and Continue. Each run taps each recognized bubble cluster at most once and skips targets that have changed.
 

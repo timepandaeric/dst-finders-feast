@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.4.0
+// @version      1.5.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 18 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–18 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 19 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–19 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.4.0';
+  const version = '1.5.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -43,7 +43,8 @@
     ['叫醒熊獾', 'Wake Bearger', /冬眠.*轰隆|hibernating.*beastie/i],
     ['小牛脱困', 'Rescue the calves', /平原.*小牛脱困|plains.*calves.*extracting/i],
     ['树精守卫', 'Treeguards', /针叶林.*绿色丛中|coniferous.*greens/i],
-    ['沼泽气泡', 'Marsh bubbles', /泡泡.*沼泽.*透口气|bubbles.*marshes.*for air/i]
+    ['沼泽气泡', 'Marsh bubbles', /泡泡.*沼泽.*透口气|bubbles.*marshes.*for air/i],
+    ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i]
   ];
 
   const instructions = [
@@ -65,7 +66,8 @@
     ['收集 3 件道具，再使用科学机器。','Collect 3 items, then use the Science Machine.'],
     ['反复点击牛毛堆，右侧两处，左下角一处。','Tap the two fur piles on the right and one in the lower left until the calves appear.'],
     ['点击右上、左侧中部和右下的 3 只树精守卫。','Tap the 3 Treeguards at the top right, middle left and bottom right.'],
-    ['点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。','Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air.']
+    ['点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。','Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air.'],
+    ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -89,7 +91,8 @@
     '71,19.6 87,41 91.5,76.9 24,64 15,61',
     '88,57.3 90.61,59.1 1,85.6',
     '96,25 -2.7,53 93,83',
-    '44.5,22.4 37.6,27.4 36.2,27.9 45.3,31.8 44.4,32.8 48.4,33.6 51.5,34.5 45.8,34.7 86.3,66'
+    '44.5,22.4 37.6,27.4 36.2,27.9 45.3,31.8 44.4,32.8 48.4,33.6 51.5,34.5 45.8,34.7 86.3,66',
+    '77,59 91,83 32,87'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -147,6 +150,16 @@
   const treeKeys = ['31F616EC','4F76BC72','31F616EC'];
   const isTree = (p,i) => p?.key === treeKeys[i];
   const isBubble = p => p?.key === '9C4351ED' || p?.key === '32A547B3';
+  const isSeed = p => p?.key === '78440BC0';
+  const crowKeys = new Set(['A7CA0AB7','D7CEE284','D49076E1']);
+  // Seeds stay visible when crows land. Only count birds close to that pile.
+  const hasCrows = (seed,items) => isSeed(seed) &&
+    items.some(p => crowKeys.has(p.key) && dist(p,seed.x,seed.y) < 5);
+  function crowSignal() {
+    const items = board();
+    const count = locate(19,items).filter(seed => hasCrows(seed,items)).length;
+    return say('乌鸦已到 ','Piles visited ') + count + ' / 3';
+  }
   function bubbleSignal() {
     return say('识别到气泡 ','Bubbles visible ') + locate(18,board()).filter(isBubble).length + ' / 9';
   }
@@ -165,6 +178,7 @@
     if (day === 10) return bees(items, slots).every(n => n === 2);
     if (day === 15) return slots[4].key === '30639F07';
     if (day === 16) return slots.every(p => p.key === rescuedCalf);
+    if (day === 19) return slots.every(seed => hasCrows(seed,items));
     if (day === 7) return items.some(a => a.key === 'C555A622');
     return !!cleared[day] && slots.every(a => cleared[day].includes(a.key));
   }
@@ -448,6 +462,26 @@
         if (!newGift()) ui('signal').textContent = bubbleSignal();
       });
     }
+    async function attractCrows() {
+      requireThat(fixed.every(isSeed),'未找到全部 3 堆种子，请等地图加载后重试。','Wait for all 3 seed piles to load and retry.');
+      const ready = () => newGift() || (panel() && getComputedStyle(panel()).pointerEvents !== 'none' &&
+        getComputedStyle(document.body).pointerEvents !== 'none');
+      await loop(fixed.length, async i => {
+        for (let attempt=0; ; attempt++) {
+          requireThat(await waitFor(ready,10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
+          if (newGift()) return;
+          const items = board();
+          const seed = locate(n,items)[i];
+          requireThat(isSeed(seed),'种子位置发生变化，请重新检测。','Seed pile changed. Scan again.');
+          if (hasCrows(seed,items)) {
+            ui('signal').textContent = crowSignal();
+            return;
+          }
+          requireThat(attempt < 32,'未见乌鸦落下，已暂停。请检查地图和网络。','No crows landed. Check the map and connection.');
+          await hit(seed,label(i),0.5,0.5,550);
+        }
+      });
+    }
     return async () => {
       requireThat(fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 3) await eggs();
@@ -456,6 +490,7 @@
       else if (n === 16) await rescueCalves();
       else if (n === 17) await treeguards();
       else if (n === 18) await marshBubbles();
+      else if (n === 19) await attractCrows();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -700,6 +735,7 @@
       progress:say('已确认通过 ','Confirmed ') + passed + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
         day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
+        day === 19 ? crowSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
