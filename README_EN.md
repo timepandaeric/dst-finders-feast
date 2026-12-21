@@ -49,7 +49,7 @@ Keep the tab in the foreground and avoid clicking the map while the helper runs.
 
 Map landmarks and visual states were measured on a completed board. Clues were checked against [Klei’s localization catalog](https://github.com/kleientertainment/FindersFeastLocale). Gameplay references include the [Steam community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) and [Keylol walkthrough](https://keylol.com/t1056982-1-1). No game artwork is bundled.
 
-All 20 flows passed local simulations. On day 20, we verified the live scroll, bucket and five sand piles. Picking up the bucket once was enough to build the two leftmost castles. The other three castles and reward remain unverified. The helper counts visible castles and skips them when resuming.
+All 20 flows passed local simulations. For day 20, we verified all five castles and three castle designs on the live map and confirmed the Spools reward in Klei history. “Map solved” means all five castles are visible. The helper does not read account transactions.
 
 On day 19, we verified the latest scroll and all three seed locations on the live map. The first pile remained visible after three crows landed. The panel counts piles with nearby crows. The other two piles and the reward remain unverified.
 
@@ -68,6 +68,8 @@ Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The te
 Run `node tests/updates.cjs` to test version comparisons, caching, timeouts and update notifications.
 
 ## Changelog
+
+**1.6.1** — Fixed a day 20 stall caused by a third castle design. The helper skips unfamiliar images and continues with known sand piles. After all five castles are visible, it prompts you to verify the reward separately.
 
 **1.6.0** — Added bilingual support for day 20, automatic bucket pickup and a castle counter. When resuming, the helper picks up the bucket and retries once if a pile stays unchanged. It pauses on incomplete maps or failed retries.
 

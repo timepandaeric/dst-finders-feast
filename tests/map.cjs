@@ -50,6 +50,8 @@ function fixture({anchors,hints,zh}) {
     item([x-1.8,y+1],'D7CEE284','crow');
     item([x+1.9,y],'D49076E1','crow');
   }
+  // The live board can show different castles for identical starting piles.
+  const builtImages=['C55B98EC','F8E73FDF','F8E73FDF','5AF75677','5AF75677'];
   window.results=[]; window.actions=[];
   window.setup=(n,options={})=>{
     current=n; view=options.older ? 1 : n;
@@ -72,7 +74,7 @@ function fixture({anchors,hints,zh}) {
       if (n===17) key=i===1 ? '4F76BC72' : '31F616EC';
       if (n===18) key=i<(options.surfaced||0) ? 'C0FFEE00' : [1,3,6,7].includes(i) ? '9C4351ED' : '32A547B3';
       if (n===19) key='78440BC0';
-      if (n===20) key=i<(options.built||0) ? (i===0||i===2?'C55B98EC':'F8E73FDF') :
+      if (n===20) key=i<(options.built||0) ? builtImages[i] :
         (i===0||i===2?'D4339709':'91B211EF');
       const target=item(point,key,'target');
       if (n===20) {
@@ -184,8 +186,8 @@ function fixture({anchors,hints,zh}) {
       box.style.pointerEvents='none';
       original(()=>{
         box.style.pointerEvents='';
-        el.style.backgroundImage='url(/static/'+([0,2].includes(el.index)?'C55B98EC':'F8E73FDF')+')';
-        if (++count===5) finish();
+        el.style.backgroundImage='url(/static/'+builtImages[el.index]+')';
+        if (++count===5 && !window.stayOnBeach) finish();
       },20);
       return;
     }
@@ -391,8 +393,28 @@ function fixture({anchors,hints,zh}) {
     assert.match(await click('one'),/新礼盒/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2]??a[1])),[3,'bucket',3,4]);
     await init();
+    await page.evaluate(()=>{setup(20,{built:4,held:true});window.stayOnBeach=true;});
+    await click('scan');
+    assert.match(await control('signal').innerText(),/4 \/ 5/);
+    assert.match(await click('one'),/5 座沙堡.*奖励/);
+    assert.deepEqual(await page.evaluate(()=>actions),[[20,'target',4]]);
+    assert.match(await control('progress').innerText(),/地图完成 20 \/ 20/);
+    assert.match(await control('signal').innerText(),/5 \/ 5/);
+    await click('all');
+    assert.equal(await page.evaluate(()=>actions.length),1);
+    await init();
+    await page.evaluate(()=>{
+      setup(20,{built:4,held:true});
+      window.stayOnBeach=true;
+      document.querySelectorAll('[data-role="target"]')[3].style.backgroundImage='url(/static/BAADF00D)';
+    });
+    await click('one');
+    assert.deepEqual(await page.evaluate(()=>actions),[[20,'target',4]]);
+    assert.match(await control('progress').innerText(),/19 \/ 20/);
+    assert.match(await control('signal').innerText(),/请核对海滩/);
+    await init();
     await page.evaluate(()=>setup(20,{built:5}));
-    assert.match(await click('one'),/暂未看到第 21 关/);
+    assert.match(await click('one'),/5 座沙堡.*奖励/);
     await page.evaluate(()=>setup(20,{missing:true}));
     assert.match(await click('one'),/未找到.*沙桶/);
     await page.evaluate(()=>{setup(20);document.querySelector('[data-role="target"]').remove();});

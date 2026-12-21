@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.6.0
+// @version      1.6.1
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with the first 20 Finder's Feast puzzles.
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.6.0';
+  const version = '1.6.1';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -103,7 +103,7 @@
     1: ['D71124E4'], 2: ['A3EB41CC'], 3: ['D3FE5E17'], 4: ['0AC3B47B'],
     6: ['5DFEFD12', '837FCF5C', '5935285F'], 8: ['5B8C9C2A'], 9: ['27E4923A'],
     11: ['A123E099'], 13: ['64FEC2E3'], 14: ['D08E961A'],
-    20: ['C55B98EC','F8E73FDF']
+    20: ['C55B98EC','F8E73FDF','5AF75677']
   };
   const panel = () => find('#openmap .panel-background');
   const onScreen = node => !!node?.getClientRects().length &&
@@ -293,6 +293,9 @@
     note(lastClue);
   }
   function scanMessage() {
+    if (day === 20 && evidence) return say(
+      '5 座沙堡已建好。请在 Klei 奖励记录中核对线轴到账情况。',
+      'All 5 sandcastles are built. Check your Klei history for the Spools reward.');
     if (day < 0) return pendingDay
       ? say('新卷轴已出现，解法尚未适配，已停止。','New scroll. Unsupported puzzle. Stopped.')
       : say('未识别最新谜语，无法确认关卡编号。','Unknown riddle. Day number unconfirmed.');
@@ -497,8 +500,9 @@
       });
     }
     async function sandcastles() {
-      requireThat(fixed.every(p => isSand(p) || isCastle(p)),
-        '未能核对全部 5 处沙堆或沙堡，请等待地图加载。','Wait for all 5 sand piles or castles to load.');
+      requireThat(fixed.every(Boolean),
+        '未能核对全部 5 处海滩位置，请等待地图加载。','Wait for all 5 beach locations to load.');
+      requireThat(fixed.some(isSand),'未发现可建造的沙堆，请核对海滩和奖励记录。','No matching sand piles. Check the beach and Klei history.');
       let pickedUp = false;
       async function bucket() {
         await waitForMap();
@@ -510,9 +514,10 @@
       }
       // The bucket remains on the beach even when equipped. On a partial board
       // try the next pile first, then pick up the tool once if there is no change.
-      if (!fixed.some(isCastle)) await bucket();
+      if (fixed.every(isSand)) await bucket();
       await loop(fixed.length,async i => {
-        if (isCastle(fixed[i])) return;
+        // Never click an unfamiliar castle design, or let it block other known piles.
+        if (!isSand(fixed[i])) return;
         for (let attempt=0; attempt<2; attempt++) {
           await waitForMap();
           if (newGift()) return;
@@ -523,6 +528,8 @@
           await waitForMap();
           if (newGift()) return;
           if (await waitFor(() => newGift() || isCastle(get(i)),2400)) break;
+          const changed = get(i);
+          if (changed && !isSand(changed)) break;
           requireThat(!pickedUp && isSand(get(i)),
             '沙堆未变成沙堡，请核对沙桶和网络后重试。','No castle appeared. Check the bucket and connection.');
           await bucket();
@@ -605,6 +612,7 @@
         await scan();
         if (day === n) {
           status(awarded ? say('已看到新礼盒，暂无下一条卷轴。','New gift. No further scroll yet.') :
+            n === 20 && evidence ? scanMessage() :
             n === 16 && evidence ? say('3 只小牛已出现，未看到新礼盒，请核对奖励记录。','All 3 calves are visible. No new gift observed. Check Klei history.') :
             say('没有观察到新礼盒或下一卷。请核对地图和奖励记录。','No new gift or scroll. Check map and rewards.'));
           break;
@@ -771,6 +779,9 @@
   }
   function draw() {
     const folded = box.classList.contains('small');
+    // Five confirmed structures establish map completion, not account delivery.
+    const beachDone = day === 20 && evidence && passed < day;
+    const progress = beachDone ? day : passed;
     const labels = {
       handle: say('寻宝盛宴','Finder’s Feast'), language:say('EN','中文'),
       fold: folded ? say('展开','Open') : say('收起','Hide'),
@@ -781,7 +792,7 @@
       heading: pendingDay ? say('第 ' + pendingDay + ' 关 · 待适配','Day ' + pendingDay + ' · Pending') :
         day ? title(day) : say('等待读取卷轴','Waiting for scroll'),
       guide: day < 0 ? lastClue : day > 0 ? instructions[day][chinese ? 0 : 1] : '',
-      progress:say('已确认通过 ','Confirmed ') + passed + ' / ' + supported,
+      progress:(beachDone ? say('地图完成 ','Map solved ') : say('已确认通过 ','Confirmed ')) + progress + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
         day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() :
@@ -797,10 +808,10 @@
     ui('days').replaceChildren();
     for (let i=1; i<chapters.length; i++) {
       const bar = document.createElement('i');
-      bar.className = i <= passed ? 'past' : i === day ? 'here' : '';
+      bar.className = i <= progress ? 'past' : i === day ? 'here' : '';
       ui('meter').append(bar);
       const entry = document.createElement('li');
-      entry.textContent = chapters[i][chinese ? 0 : 1] + (i <= passed ? ' ✓' : i === day ? ' ◀' : '');
+      entry.textContent = chapters[i][chinese ? 0 : 1] + (i <= progress ? ' ✓' : i === day ? ' ◀' : '');
       ui('days').append(entry);
     }
   }
