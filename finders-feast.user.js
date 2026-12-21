@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.5.0
+// @version      1.6.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 19 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–19 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 20 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–20 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.5.0';
+  const version = '1.6.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -44,7 +44,8 @@
     ['小牛脱困', 'Rescue the calves', /平原.*小牛脱困|plains.*calves.*extracting/i],
     ['树精守卫', 'Treeguards', /针叶林.*绿色丛中|coniferous.*greens/i],
     ['沼泽气泡', 'Marsh bubbles', /泡泡.*沼泽.*透口气|bubbles.*marshes.*for air/i],
-    ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i]
+    ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i],
+    ['建造沙堡', 'Sandcastles', /工具.*堡垒.*融化|tools.*fortresses.*rain/i]
   ];
 
   const instructions = [
@@ -67,7 +68,8 @@
     ['反复点击牛毛堆，右侧两处，左下角一处。','Tap the two fur piles on the right and one in the lower left until the calves appear.'],
     ['点击右上、左侧中部和右下的 3 只树精守卫。','Tap the 3 Treeguards at the top right, middle left and bottom right.'],
     ['点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。','Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air.'],
-    ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.']
+    ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.'],
+    ['拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。','Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -92,14 +94,16 @@
     '88,57.3 90.61,59.1 1,85.6',
     '96,25 -2.7,53 93,83',
     '44.5,22.4 37.6,27.4 36.2,27.9 45.3,31.8 44.4,32.8 48.4,33.6 51.5,34.5 45.8,34.7 86.3,66',
-    '77,59 91,83 32,87'
+    '77,59 91,83 32,87',
+    '25,16.2 31.9,17 44.6,14.6 60.9,14.8 87.6,17.9'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
   const cleared = {
     1: ['D71124E4'], 2: ['A3EB41CC'], 3: ['D3FE5E17'], 4: ['0AC3B47B'],
     6: ['5DFEFD12', '837FCF5C', '5935285F'], 8: ['5B8C9C2A'], 9: ['27E4923A'],
-    11: ['A123E099'], 13: ['64FEC2E3'], 14: ['D08E961A']
+    11: ['A123E099'], 13: ['64FEC2E3'], 14: ['D08E961A'],
+    20: ['C55B98EC','F8E73FDF']
   };
   const panel = () => find('#openmap .panel-background');
   const onScreen = node => !!node?.getClientRects().length &&
@@ -151,6 +155,13 @@
   const isTree = (p,i) => p?.key === treeKeys[i];
   const isBubble = p => p?.key === '9C4351ED' || p?.key === '32A547B3';
   const isSeed = p => p?.key === '78440BC0';
+  const isSand = p => p?.key === 'D4339709' || p?.key === '91B211EF';
+  const isCastle = p => cleared[20].includes(p?.key);
+  function castleSignal() {
+    const slots = locate(20,board());
+    if (!slots.every(p => isSand(p) || isCastle(p))) return say('请核对海滩','Check the beach');
+    return say('沙堡已建 ','Castles built ') + slots.filter(isCastle).length + ' / 5';
+  }
   const crowKeys = new Set(['A7CA0AB7','D7CEE284','D49076E1']);
   // Seeds stay visible when crows land. Only count birds close to that pile.
   const hasCrows = (seed,items) => isSeed(seed) &&
@@ -462,13 +473,16 @@
         if (!newGift()) ui('signal').textContent = bubbleSignal();
       });
     }
-    async function attractCrows() {
-      requireThat(fixed.every(isSeed),'未找到全部 3 堆种子，请等地图加载后重试。','Wait for all 3 seed piles to load and retry.');
+    async function waitForMap() {
       const ready = () => newGift() || (panel() && getComputedStyle(panel()).pointerEvents !== 'none' &&
         getComputedStyle(document.body).pointerEvents !== 'none');
+      requireThat(await waitFor(ready,10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
+    }
+    async function attractCrows() {
+      requireThat(fixed.every(isSeed),'未找到全部 3 堆种子，请等地图加载后重试。','Wait for all 3 seed piles to load and retry.');
       await loop(fixed.length, async i => {
         for (let attempt=0; ; attempt++) {
-          requireThat(await waitFor(ready,10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
+          await waitForMap();
           if (newGift()) return;
           const items = board();
           const seed = locate(n,items)[i];
@@ -482,6 +496,40 @@
         }
       });
     }
+    async function sandcastles() {
+      requireThat(fixed.every(p => isSand(p) || isCastle(p)),
+        '未能核对全部 5 处沙堆或沙堡，请等待地图加载。','Wait for all 5 sand piles or castles to load.');
+      let pickedUp = false;
+      async function bucket() {
+        await waitForMap();
+        if (newGift()) return;
+        const tool = board().find(p => p.key === '0C32E5CF' && dist(p,11.2,15.6)<0.44);
+        requireThat(tool,'未找到左上角的红色沙桶，已暂停。','Red bucket not found at the top left. Paused.');
+        await hit(tool,say('拿起沙桶','Pick up the bucket'),0.65,0.55,600);
+        pickedUp = true;
+      }
+      // The bucket remains on the beach even when equipped. On a partial board
+      // try the next pile first, then pick up the tool once if there is no change.
+      if (!fixed.some(isCastle)) await bucket();
+      await loop(fixed.length,async i => {
+        if (isCastle(fixed[i])) return;
+        for (let attempt=0; attempt<2; attempt++) {
+          await waitForMap();
+          if (newGift()) return;
+          const pile = get(i);
+          if (isCastle(pile)) break;
+          requireThat(isSand(pile),'沙堆发生变化，请重新检测。','Sand pile changed. Scan again.');
+          await hit(pile,label(i),0.5,0.68,450);
+          await waitForMap();
+          if (newGift()) return;
+          if (await waitFor(() => newGift() || isCastle(get(i)),2400)) break;
+          requireThat(!pickedUp && isSand(get(i)),
+            '沙堆未变成沙堡，请核对沙桶和网络后重试。','No castle appeared. Check the bucket and connection.');
+          await bucket();
+        }
+        if (!newGift()) ui('signal').textContent = castleSignal();
+      });
+    }
     return async () => {
       requireThat(fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 3) await eggs();
@@ -491,6 +539,7 @@
       else if (n === 17) await treeguards();
       else if (n === 18) await marshBubbles();
       else if (n === 19) await attractCrows();
+      else if (n === 20) await sandcastles();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -735,7 +784,7 @@
       progress:say('已确认通过 ','Confirmed ') + passed + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
         day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
-        day === 19 ? crowSignal() :
+        day === 19 ? crowSignal() : day === 20 ? castleSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
