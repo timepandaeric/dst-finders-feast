@@ -1,8 +1,10 @@
-# Finder’s Feast · Puzzle helper
+# Finder’s Feast Puzzle Solver for Don’t Starve Together (DST)
 
 [简体中文](README.md) · English
 
-An unofficial userscript for the [Finder’s Feast](https://findersfeast.klei.com/) event in Don’t Starve Together. It reads the latest scroll and acts on map objects. The panel language and the riddle language can differ.
+**[Install the userscript](https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js)** · [Website](https://timepandaeric.github.io/dst-finders-feast/en/) · [Daily puzzle guide](https://timepandaeric.github.io/dst-finders-feast/en/#guide) · [FAQ](https://timepandaeric.github.io/dst-finders-feast/en/#faq)
+
+This unofficial Tampermonkey userscript reads the latest scroll in English or Chinese during Klei’s [Finder’s Feast event](https://findersfeast.klei.com/). Solve the current puzzle, catch up on missed days, or check your progress. To play manually, search the guide by day or map object.
 
 ## Installation and automatic updates
 
@@ -20,7 +22,7 @@ When a newer version appears, select **Update now**, confirm in Tampermonkey and
 
 ## Controls
 
-![Day 20 preview](docs/en.png)
+![Finder’s Feast helper showing day 20 sandcastle instructions, progress and controls in English](docs/en.png)
 
 | Control | Action |
 | --- | --- |
@@ -62,6 +64,8 @@ For day 18, we checked the Chinese scroll, all nine locations and both bubble im
 - **Privacy** — Local storage holds the panel position, language, last successful check time and version. The check requests the public script from GitHub without cookies, account details or game progress. It does not execute the downloaded code. The userscript reads no account credentials and makes no direct requests to reward endpoints.
 
 ## Development
+
+Run `node site/build.cjs` to build both languages in `_site/`. On every push to `main`, GitHub Actions reads the version, install URL and puzzle guide from the userscript, extracts the release notes from both READMEs and deploys to GitHub Pages. Keep bilingual entries in `chapters` and `instructions` paired, one day per line.
 
 Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The tests use a local simulated map with all external requests blocked.
 

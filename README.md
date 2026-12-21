@@ -1,8 +1,10 @@
-# 寻宝盛宴 · 解谜助手
+# 饥荒联机版 · 寻宝盛宴自动解谜助手（Finder’s Feast）
 
 简体中文 · [English](README_EN.md)
 
-《饥荒联机版》[Finder’s Feast](https://findersfeast.klei.com/) 活动的非官方浏览器用户脚本。读取桌上的最新卷轴，在地图上执行解谜动作。支持中文和英文谜语，面板可独立切换语言。
+**[安装篡改猴脚本](https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js)** · [双语官网](https://timepandaeric.github.io/dst-finders-feast/) · [每日关卡攻略](https://timepandaeric.github.io/dst-finders-feast/#guide) · [常见问题](https://timepandaeric.github.io/dst-finders-feast/#faq)
+
+这是为《饥荒联机版》（Don’t Starve Together，DST）[寻宝盛宴活动](https://findersfeast.klei.com/)制作的非官方 Tampermonkey 用户脚本。助手读取桌上最新的中英文卷轴，定位地图目标，支持单关自动解谜、连续补关和进度核对。只想手动过关时，可以在官网按关卡编号或目标名称查找解法。
 
 ## 安装与自动更新
 
@@ -20,7 +22,7 @@
 
 ## 使用
 
-![第 20 关面板预览](docs/zh.png)
+![寻宝盛宴解谜助手中文面板，显示第 20 关建造沙堡的步骤、进度和操作按钮](docs/zh.png)
 
 | 控件 | 用法 |
 | --- | --- |
@@ -62,6 +64,8 @@
 - **数据存储**　活动站点本地存储会保存面板位置、语言、检查时间和版本号。检查更新时会请求 GitHub 上的公开脚本，不携带 Cookie、账号信息或游戏进度，也不会执行下载的代码。脚本不读取账号凭据，不直接调用奖励接口。
 
 ## 开发
+
+运行 `node site/build.cjs` 生成双语网站，输出到 `_site/`。推送到 `main` 后，GitHub Actions 从用户脚本读取版本、安装地址、关卡名称和解法，从两份 README 提取更新日志，然后部署到 GitHub Pages。新增关卡时请保持 `chapters` 和 `instructions` 中英文成对、每行一关。
 
 使用 Node.js 22、Chrome 和 `playwright-core` 运行 `node tests/map.cjs`。测试创建隔离的模拟地图，不连接游戏服务器。
 
