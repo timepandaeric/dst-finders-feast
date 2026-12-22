@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.6.1
+// @version      1.7.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 20 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–20 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 21 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–21 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.6.1';
+  const version = '1.7.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -45,7 +45,8 @@
     ['树精守卫', 'Treeguards', /针叶林.*绿色丛中|coniferous.*greens/i],
     ['沼泽气泡', 'Marsh bubbles', /泡泡.*沼泽.*透口气|bubbles.*marshes.*for air/i],
     ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i],
-    ['建造沙堡', 'Sandcastles', /工具.*堡垒.*融化|tools.*fortresses.*rain/i]
+    ['建造沙堡', 'Sandcastles', /工具.*堡垒.*融化|tools.*fortresses.*rain/i],
+    ['寻找独眼巨鹿', 'Find Deerclops', /鹿角.*一只眼.*藏|antlers.*one eye.*hidden/i]
   ];
 
   const instructions = [
@@ -69,7 +70,8 @@
     ['点击右上、左侧中部和右下的 3 只树精守卫。','Tap the 3 Treeguards at the top right, middle left and bottom right.'],
     ['点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。','Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air.'],
     ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.'],
-    ['拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。','Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right.']
+    ['拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。','Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right.'],
+    ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -95,7 +97,8 @@
     '96,25 -2.7,53 93,83',
     '44.5,22.4 37.6,27.4 36.2,27.9 45.3,31.8 44.4,32.8 48.4,33.6 51.5,34.5 45.8,34.7 86.3,66',
     '77,59 91,83 32,87',
-    '25,16.2 31.9,17 44.6,14.6 60.9,14.8 87.6,17.9'
+    '25,16.2 31.9,17 44.6,14.6 60.9,14.8 87.6,17.9',
+    '93.5,54'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -183,7 +186,16 @@
     if (!slots.every(p => p && [furPile,rescuedCalf].includes(p.key))) return say('请核对牛群','Check the herds');
     return say('小牛脱困 ','Calves free ') + slots.filter(p => p.key === rescuedCalf).length + ' / 3';
   }
+  // The foreground birchnut tree overlaps the hidden face and stays after the move.
+  const hiddenDeer = p => p?.key === '445EB89F' && dist(p,93.5,54) < 0.25;
+  const foundDeer = items => items.some(p => p.key === '8723B19E' && dist(p,74.6,64.6) < 0.4);
+  function deerSignal() {
+    const items = board();
+    if (foundDeer(items)) return say('巨鹿已现身','Deerclops found');
+    return items.some(hiddenDeer) ? say('已定位独眼','Eye located') : say('请核对桦树林','Check the grove');
+  }
   function appearsSolved(day, items) {
+    if (day === 21) return foundDeer(items);
     const slots = locate(day, items);
     if (!slots.every(Boolean)) return false;
     if (day === 10) return bees(items, slots).every(n => n === 2);
@@ -194,7 +206,7 @@
     return !!cleared[day] && slots.every(a => cleared[day].includes(a.key));
   }
   const gift = () => showing('opengift');
-  const tableGift = () => find('#openmap .dynamic-element[style*="B0CDD9BD"]');
+  const tableGift = () => find('#openmap .dynamic-element[style*="B0CDD9BD"], #openmap .dynamic-element[style*="54D1BC1D"]');
   const clueText = () => find('#scroll-line-container')?.textContent.replace(/\s+/g,' ').trim() || '';
   const identify = text => chapters.findIndex(c => c && c[2].test(text.replace(/\s+/g,' ')));
   const language = () => (find('#locale-select')?.value || document.documentElement.lang || navigator.language).toLowerCase();
@@ -237,8 +249,12 @@
   async function turnScroll(button, before) {
     check();
     button.click();
-    requireThat(await waitFor(() => clueText() && clueText() !== before, 2400),
-      '翻页超时，已暂停。','The scroll did not advance.');
+    // Wait for the page text, not the transient disabled state of the arrow.
+    if (!await waitFor(() => clueText() && clueText() !== before, 8500)) {
+      day = pendingDay = 0;
+      lastClue = evidence = '';
+      throw new Error(say('翻页超时，未确认最新卷轴。请重新检测。','Scroll timed out. Scan again to confirm the newest riddle.'));
+    }
     await sleep(360);
     check();
     return clueText();
@@ -293,6 +309,9 @@
     note(lastClue);
   }
   function scanMessage() {
+    if (day === 21 && evidence) return say(
+      '独眼巨鹿已走出树林。请在 Klei 奖励记录中核对 Festive Mini Sign。',
+      'Deerclops has left the grove. Check Klei history for the Festive Mini Sign.');
     if (day === 20 && evidence) return say(
       '5 座沙堡已建好。请在 Klei 奖励记录中核对线轴到账情况。',
       'All 5 sandcastles are built. Check your Klei history for the Spools reward.');
@@ -539,7 +558,16 @@
     }
     return async () => {
       requireThat(fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
-      if (n === 3) await eggs();
+      if (n === 21) {
+        await waitForMap();
+        const items = board();
+        const eye = items.find(hiddenDeer);
+        requireThat(eye && !foundDeer(items), '未能核对独眼巨鹿，已暂停。','Could not verify Deerclops. Paused.');
+        // Hit the exposed eye once. Never fall back to the overlapping tree.
+        await hit(eye,title(n),0.44,0.56,650);
+        await waitForMap();
+      }
+      else if (n === 3) await eggs();
       else if (n === 6) await mine();
       else if (n === 15) await wake();
       else if (n === 16) await rescueCalves();
@@ -612,7 +640,7 @@
         await scan();
         if (day === n) {
           status(awarded ? say('已看到新礼盒，暂无下一条卷轴。','New gift. No further scroll yet.') :
-            n === 20 && evidence ? scanMessage() :
+            (n === 20 || n === 21) && evidence ? scanMessage() :
             n === 16 && evidence ? say('3 只小牛已出现，未看到新礼盒，请核对奖励记录。','All 3 calves are visible. No new gift observed. Check Klei history.') :
             say('没有观察到新礼盒或下一卷。请核对地图和奖励记录。','No new gift or scroll. Check map and rewards.'));
           break;
@@ -779,9 +807,9 @@
   }
   function draw() {
     const folded = box.classList.contains('small');
-    // Five confirmed structures establish map completion, not account delivery.
-    const beachDone = day === 20 && evidence && passed < day;
-    const progress = beachDone ? day : passed;
+    // Visual completion is separate from account delivery.
+    const mapDone = (day === 20 || day === 21) && evidence && passed < day;
+    const progress = mapDone ? day : passed;
     const labels = {
       handle: say('寻宝盛宴','Finder’s Feast'), language:say('EN','中文'),
       fold: folded ? say('展开','Open') : say('收起','Hide'),
@@ -792,10 +820,10 @@
       heading: pendingDay ? say('第 ' + pendingDay + ' 关 · 待适配','Day ' + pendingDay + ' · Pending') :
         day ? title(day) : say('等待读取卷轴','Waiting for scroll'),
       guide: day < 0 ? lastClue : day > 0 ? instructions[day][chinese ? 0 : 1] : '',
-      progress:(beachDone ? say('地图完成 ','Map solved ') : say('已确认通过 ','Confirmed ')) + progress + ' / ' + supported,
+      progress:(mapDone ? say('地图完成 ','Map solved ') : say('已确认通过 ','Confirmed ')) + progress + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
         day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
-        day === 19 ? crowSignal() : day === 20 ? castleSignal() :
+        day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;

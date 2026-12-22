@@ -22,7 +22,7 @@ When a newer version appears, select **Update now**, confirm in Tampermonkey and
 
 ## Controls
 
-![Finder’s Feast helper showing day 20 sandcastle instructions, progress and controls in English](docs/en.png)
+![Finder’s Feast helper showing day 21 Deerclops instructions, progress and controls in English](docs/en.png)
 
 | Control | Action |
 | --- | --- |
@@ -48,10 +48,13 @@ Keep the tab in the foreground and avoid clicking the map while the helper runs.
 | 18 | Marsh bubbles. Tap 8 bubble clusters in the upper marsh and 1 in the separate pond at the lower right to bring the Merms to the surface. |
 | 19 | [Attract crows](https://keylol.com/t1058632-1-1). Tap the seeds on the right, lower right and lower left until crows land beside each pile. |
 | 20 | Sandcastles. Pick up the red bucket at the top left and tap the five sand piles along the beach from left to right. |
+| 21 | Find Deerclops. Tap the eye between the birchnut trees beside the Beefalo on the middle right of the map. |
 
 Map landmarks and visual states were measured on a completed board. Clues were checked against [Klei’s localization catalog](https://github.com/kleientertainment/FindersFeastLocale). Gameplay references include the [Steam community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) and [Keylol walkthrough](https://keylol.com/t1056982-1-1). No game artwork is bundled.
 
-All 20 flows passed local simulations. For day 20, we verified all five castles and three castle designs on the live map and confirmed the Spools reward in Klei history. “Map solved” means all five castles are visible. The helper does not read account transactions.
+All 21 flows passed local simulations. On day 21, tapping the eye on the live map brought Deerclops out of the trees and a gift appeared on the table. We verified the Festive Mini Sign in Klei history. The helper recognizes Deerclops in the snow as evidence of a solved map.
+
+For day 20, we verified all five castles and three castle designs on the live map and confirmed the Spools reward in Klei history. For this puzzle, “Map solved” means all five castles are visible. The helper does not read account transactions.
 
 On day 19, we verified the latest scroll and all three seed locations on the live map. The first pile remained visible after three crows landed. The panel counts piles with nearby crows. The other two piles and the reward remain unverified.
 
@@ -72,6 +75,8 @@ Use Node.js 22, Chrome and `playwright-core` to run `node tests/map.cjs`. The te
 Run `node tests/updates.cjs` to test version comparisons, caching, timeouts and update notifications.
 
 ## Changelog
+
+**1.7.0** — Added English and Chinese support for day 21 in Solve and Continue. The helper taps the exposed eye once and skips Deerclops if already found. It also recognizes the green gift, waits longer for slow scrolls and prompts you to scan again after a timeout.
 
 **1.6.1** — Fixed a day 20 stall caused by a third castle design. The helper skips unfamiliar images and continues with known sand piles. After all five castles are visible, it prompts you to verify the reward separately.
 
