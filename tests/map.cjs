@@ -569,10 +569,24 @@ function fixture({anchors,hints,zh}) {
     await click('scan');
     assert.match(await control('signal').innerText(),/已定位独眼/);
     if(process.env.PREVIEW_DIR) {
-      for (const file of ['zh','en']) {
-        if(file==='en'){await control('language').click();await click('scan');}
-        await panel.screenshot({path:path.join(process.env.PREVIEW_DIR,file+'.png')});
-      }
+      // Match the guide rows for the side-by-side README screenshots only.
+      const guide = control('guide');
+      const zhHeight = (await guide.boundingBox()).height;
+      const switchLanguage = async () => {
+        await control('language').click();
+        await click('scan');
+      };
+      await switchLanguage();
+      const height = Math.max(zhHeight, (await guide.boundingBox()).height);
+      const capture = async file => {
+        await guide.evaluate((el, h) => { el.style.minHeight = h + 'px'; }, height);
+        return panel.screenshot({path:path.join(process.env.PREVIEW_DIR,file+'.png')});
+      };
+      const en = await capture('en');
+      await switchLanguage();
+      const zh = await capture('zh');
+      // The PNG IHDR stores width and height at bytes 16 through 23.
+      assert.deepEqual(zh.subarray(16,24), en.subarray(16,24), 'README preview sizes differ');
     }
     await init();
     const msg=await click('all');
