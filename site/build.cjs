@@ -117,7 +117,7 @@ function page(i) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
+${url === base ? '<meta name="google-site-verification" content="Hk8ocjpcfa0zqZWh_lMhVQxm2uAdyH2jbEhfEkaem3A" />\n' : ''}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 ${urls.map((u,k)=>`<link rel="alternate" hreflang="${langs[k]}" href="${u}">`).join('\n')}
