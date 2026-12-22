@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.7.0 · 支持 21 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.8.0 · 支持 22 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–21 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。图标为原创示意图，实际奖励以 [Klei 交易记录](https://accounts.klei.com/account/transactions)为准。
+已支持 **第 1–22 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。图标为原创示意图，实际奖励以 [Klei 交易记录](https://accounts.klei.com/account/transactions)为准。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.webp" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.webp" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
 | [**20**](https://timepandaeric.github.io/dst-finders-feast/#day-20) · **建造沙堡**<br>拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。 | <img width="54" src="docs/rewards/spools.webp" alt="675 线轴"> | **675 线轴**<br>675 Spools |
 | [**19**](https://timepandaeric.github.io/dst-finders-feast/#day-19) · **引来乌鸦**<br>反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。 | <img width="54" src="docs/rewards/icebox.webp" alt="糖霜冰箱"> | **糖霜冰箱**<br>Frosted Ice Box |
@@ -65,6 +66,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 22 关　·　沃尔夫冈的训练</strong></summary>
+
+> 谁的训练停了？一只带把的铃、一颗重球和一副铁块散落在地图上。
+
+先点右上草地上兔子旁的壶铃，再点沼泽右边枯树旁的深色实心球。最后在红桌布正下方的雪地与草地交界，点哑铃左端的圆头。三件各点一次，沃尔夫冈会出现在右上方的营火旁。
+
+**奖励**　巨型姜饼猪屋（猪人房皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/54ab9941be5f50519476509914e0430b74a65aee/zh-CN/strings.po#L124-L125)
+
+</details>
 
 <details>
 <summary><strong>第 21 关　·　寻找独眼巨鹿</strong></summary>
@@ -350,14 +362,16 @@
 
 ## 更新日志
 
+**1.8.0**　支持第 22 关「沃尔夫冈的训练」。单关和连续解谜都会跳过已收集的器材，识别沃尔夫冈和新礼盒。地图加载不全或点击无响应时会暂停。
+
 **1.7.0**　支持第 21 关「寻找独眼巨鹿」的中英文卷轴、单关和连续解谜。瞄准树间露出的独眼点击一次，巨鹿已现身时跳过。新增绿色礼盒识别，延长翻页等待时间，超时后提示重新检测。
 
 **1.6.1**　修复第 20 关漏识别第三种沙堡导致续建失败的问题。遇到陌生图案会跳过该位置，继续处理其他已识别的沙堆。5 座沙堡建好后单独提示核对奖励。
 
-**1.6.0**　新增第 20 关中英文识别、自动拿桶、建造和沙堡计数。续建时若沙堆未变化，会尝试拿桶再建一次。地图不完整或重试仍无反馈时暂停。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.6.0**　新增第 20 关中英文识别、自动拿桶、建造和沙堡计数。续建时若沙堆未变化，会尝试拿桶再建一次。地图不完整或重试仍无反馈时暂停。
 
 **1.5.0**　支持第 19 关中英文卷轴识别、单关和连续解谜。跳过已有乌鸦的种子堆。每次点击后等待地图恢复交互，每堆最多尝试 32 次。
 

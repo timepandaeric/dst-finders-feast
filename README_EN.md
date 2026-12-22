@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.7.0 · 21 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.8.0 · 22 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–21** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Icons are original illustrations. Verify delivery in [Klei history](https://accounts.klei.com/account/transactions).
+**Days 1–22** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Icons are original illustrations. Verify delivery in [Klei history](https://accounts.klei.com/account/transactions).
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.webp" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/en/#day-21) · **Find Deerclops**<br>Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right. | <img width="54" src="docs/rewards/sign.webp" alt="Festive Mini Sign"> | **Festive Mini Sign**<br>Mini Sign |
 | [**20**](https://timepandaeric.github.io/dst-finders-feast/en/#day-20) · **Sandcastles**<br>Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right. | <img width="54" src="docs/rewards/spools.webp" alt="675 Spools"> | **675 Spools** |
 | [**19**](https://timepandaeric.github.io/dst-finders-feast/en/#day-19) · **Attract crows**<br>Tap the seeds on the right, lower right and lower left until crows land beside each pile. | <img width="54" src="docs/rewards/icebox.webp" alt="Frosted Ice Box"> | **Frosted Ice Box**<br>Ice Box |
@@ -65,6 +66,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 22　·　Wolfgang’s workout</strong></summary>
+
+> Whose workout is on hold? Look for a bell with a handle, a heavy ball and a pair of weights joined by a bar.
+
+Tap the kettlebell beside the rabbit in the upper-right grass, then the dark medicine ball by a bare tree on the right edge of the marsh. Below the red tablecloth, tap the left end of the dumbbell where the snow meets the grass. One tap per item brings Wolfgang to the campfire at the upper right.
+
+**Reward**　Giant Gingerbread Pig House　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/54ab9941be5f50519476509914e0430b74a65aee/zh-CN/strings.po#L124-L125)
+
+</details>
 
 <details>
 <summary><strong>Day 21　·　Find Deerclops</strong></summary>
@@ -350,14 +362,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.8.0** — Added day 22, Wolfgang’s workout. Solve and Continue skip collected gear, recognize Wolfgang and the new gift, and pause if the map is incomplete or a tap has no effect.
+
 **1.7.0** — Added English and Chinese support for day 21 in Solve and Continue. The helper taps the exposed eye once and skips Deerclops if already found. It also recognizes the green gift, waits longer for slow scrolls and prompts you to scan again after a timeout.
 
 **1.6.1** — Fixed a day 20 stall caused by a third castle design. The helper skips unfamiliar images and continues with known sand piles. After all five castles are visible, it prompts you to verify the reward separately.
 
-**1.6.0** — Added bilingual support for day 20, automatic bucket pickup and a castle counter. When resuming, the helper picks up the bucket and retries once if a pile stays unchanged. It pauses on incomplete maps or failed retries.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.6.0** — Added bilingual support for day 20, automatic bucket pickup and a castle counter. When resuming, the helper picks up the bucket and retries once if a pile stays unchanged. It pauses on incomplete maps or failed retries.
 
 **1.5.0** — Added bilingual day 19 support for Solve and Continue. The helper skips piles with nearby crows, waits for the map to respond and stops after 32 attempts per pile.
 

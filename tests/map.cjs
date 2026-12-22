@@ -6,7 +6,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.resolve(__dirname, '../finders-feast.user.js'),'utf8');
 const anchors = [...source.split('const landmarks = [')[1].split('].map(row')[0].matchAll(/'([0-9., -]*)'/g)]
   .map(m => m[1] ? m[1].split(' ').map(pair => pair.split(',').map(Number)) : []);
-const hints = ['','planks sand','globes sixteen','fragile glare','carrots hole','gumdrops knocks','stones tool','tall sideways','ammunition round','rickety lit','combs duo','fins upright','fang lullaby','smoke poke','gills dozen','hibernating beastie','A roam on the plains, our calves need extracting!','Some coniferous friends!\namongst all the greens!', 'What are all those bubbles?\nCome visit these marshes,\nmake us come up for air!', "We feel a mite peckish,\na murder's inbound!\nstrewn over the ground!", 'Gather up all your tools!\nThen build up fortresses\nThat dissolve in the rain!', 'All antlers, one eye?\nI have hidden most finely', 'Another riddle'];
+const hints = ['','planks sand','globes sixteen','fragile glare','carrots hole','gumdrops knocks','stones tool','tall sideways','ammunition round','rickety lit','combs duo','fins upright','fang lullaby','smoke poke','gills dozen','hibernating beastie','A roam on the plains, our calves need extracting!','Some coniferous friends!\namongst all the greens!', 'What are all those bubbles?\nCome visit these marshes,\nmake us come up for air!', "We feel a mite peckish,\na murder's inbound!\nstrewn over the ground!", 'Gather up all your tools!\nThen build up fortresses\nThat dissolve in the rain!', 'All antlers, one eye?\nI have hidden most finely', 'Find bell, ball and weights,\nand I’ll be about!', 'Another riddle'];
 const zh = ['','木板条 沙滩','球球 十六','地上 妈妈','长耳朵 洞','软糖 三声','石头 工具','耸立 横躺','弹药 圆球','木板房 点亮','蜂窝 两只','鱼鳍 站直','獠牙 摇篮','烟熏 点亮','菇 一打','冬眠 轰隆'];
 const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <style>body{margin:0;background:#e9e6da}#openmap{position:relative;width:4000px;height:4000px}
@@ -51,6 +51,8 @@ function fixture({anchors,hints,zh}) {
     item([x+1.9,y],'D49076E1','crow');
   }
   // The live board can show different castles for identical starting piles.
+  const gear=['4539ECB9','EECE4566','A15F74BA'];
+  const picked=['D5D6016F','BB1A085C','3D8B535F'];
   const builtImages=['C55B98EC','F8E73FDF','F8E73FDF','5AF75677','5AF75677'];
   window.results=[]; window.actions=[];
   window.setup=(n,options={})=>{
@@ -59,7 +61,7 @@ function fixture({anchors,hints,zh}) {
     byId('openscroll').hidden=true;byId('opengift').hidden=!options.gift;
     box.querySelectorAll('.dynamic-element').forEach(el=>el.remove());
     item([47.9,49],'12345678','scroll').id='scroll';
-    if (n>21) {
+    if (n>22) {
       if (options.open) show();
       return;
     }
@@ -84,6 +86,12 @@ function fixture({anchors,hints,zh}) {
         if(options.missing) return;
         key='445EB89F';
       }
+      if (n===22) {
+        if (options.missing && i===1) return;
+        key=options.collected?.includes(i) ? picked[i] : gear[i];
+        if (key===picked[i]) count++;
+        if (options.unexpected && i===2) key='DEADBEEF';
+      }
       const target=item(point,key,'target');
       if (n===21) {
         target.style.width='6.225%';target.style.height='5.925%';
@@ -100,6 +108,10 @@ function fixture({anchors,hints,zh}) {
       if (n===18) {
         target.style.width='2.1125%';
         target.style.height='0.8625%';
+      }
+      if (n===22) {
+        target.style.width=[1.6375,1.6625,2.9125][i]+'%';
+        target.style.height=[1.6875,1.5625,1.3375][i]+'%';
       }
       target.index=i;
       if (n===17) {
@@ -126,6 +138,11 @@ function fixture({anchors,hints,zh}) {
       count=options.visited||0;
       item([65,60],'A7CA0AB7','decoy');
       item([37,80],'78440BC0','decoy');
+    }
+    if(n===22) {
+      item([22,27],gear[1],'decoy');
+      item([74.6,64.6],'8723B19E','decoy');
+      if(options.found) item([66,30],'20C6586C','wolfgang');
     }
     // Castles persist when the final construction opens the Deerclops puzzle.
     if (n===21) anchors[20].forEach((point,i)=>item(point,builtImages[i],'decoy'));
@@ -156,7 +173,7 @@ function fixture({anchors,hints,zh}) {
   function finish() {
     results.push(current);
     if(window.reward) byId('opengift').hidden=false;
-    else if (current===21) current=view=22; // keep the revealed deer on the board
+    else if (current===22) current=view=23; // leave the finished workout visible
     else setup(current+1);
   }
   box.querySelector('.panel-background').onclick=e=>{
@@ -184,6 +201,19 @@ function fixture({anchors,hints,zh}) {
       if (el.dataset.role==='crafted'){finish();return;}
       if (el.index!==steps) return;
       if (++steps===4) item([20,62],'CAB01234','crafted');
+      return;
+    }
+    if (current===22) {
+      if (box.style.pointerEvents==='none' || !el.style.backgroundImage.includes(gear[el.index])) throw Error('Unexpected gear click');
+      const r=el.getBoundingClientRect();
+      const dx=(e.clientX-r.left)/r.width,dy=(e.clientY-r.top)/r.height;
+      if ((el.index===2 && dx>0.4) || (el.index===0 && dy<0.5)) throw Error('Missed solid area');
+      el.style.backgroundImage='url(/static/'+picked[el.index]+')';
+      if (++count===3) {
+        item([66,30],'20C6586C','wolfgang');
+        if(window.tableReward) item([47.6,47.6],'4C9E1D0C','present');
+        else if(!window.stayOnWorkout) finish();
+      }
       return;
     }
     if (current===21) {
@@ -268,7 +298,8 @@ function fixture({anchors,hints,zh}) {
 }
 
 (async()=>{
-  assert.deepEqual(anchors.map(a=>a.length),[0,11,16,7,9,5,12,15,9,7,5,6,6,8,12,5,3,3,9,3,5,1]);
+  assert.deepEqual(anchors.map(a=>a.length),[0,11,16,7,9,5,12,15,9,7,5,6,6,8,12,5,3,3,9,3,5,1,3]);
+  assert.deepEqual(anchors[22],[[87,28],[54.7,36.9],[48,57.9]]);
   assert.deepEqual(anchors[21],[[93.5,54]]);
   assert.deepEqual(anchors[20],[[25,16.2],[31.9,17],[44.6,14.6],[60.9,14.8],[87.6,17.9]]);
   assert.deepEqual(anchors[19],[[77,59],[91,83],[32,87]]);
@@ -316,7 +347,7 @@ function fixture({anchors,hints,zh}) {
     await init();
     await page.evaluate(()=>{setup(2);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
-    assert.match(await control('progress').innerText(),/ 1 \/ 21/);
+    assert.match(await control('progress').innerText(),/ 1 \/ 22/);
     await init();
     await page.evaluate(()=>setup(15,{older:true,awake:true}));
     await click('scan');
@@ -354,7 +385,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(17);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
     assert.equal(await page.evaluate(()=>actions.length),3);
-    assert.match(await control('progress').innerText(),/16 \/ 21/);
+    assert.match(await control('progress').innerText(),/16 \/ 22/);
     await init();
     await page.evaluate(()=>{
       setup(18,{open:true,surfaced:4});
@@ -367,7 +398,7 @@ function fixture({anchors,hints,zh}) {
     assert.equal(await page.evaluate(()=>actions.length),0);
     assert.match(await click('one'),/新礼盒/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[4,5,6,7,8]);
-    assert.match(await control('progress').innerText(),/18 \/ 21/);
+    assert.match(await control('progress').innerText(),/18 \/ 22/);
     await init();
     await page.evaluate(()=>setup(18,{surfaced:9}));
     assert.match(await click('one'),/未识别到气泡/);
@@ -375,7 +406,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(18);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
     assert.equal(await page.evaluate(()=>actions.length),9);
-    assert.match(await control('progress').innerText(),/17 \/ 21/);
+    assert.match(await control('progress').innerText(),/17 \/ 22/);
     await init();
     await page.evaluate(()=>{
       setup(19,{open:true,visited:1});
@@ -388,7 +419,7 @@ function fixture({anchors,hints,zh}) {
     assert.equal(await page.evaluate(()=>actions.length),0);
     assert.match(await click('one'),/新礼盒/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[1,1,2,2,2,2,2,2,2]);
-    assert.match(await control('progress').innerText(),/19 \/ 21/);
+    assert.match(await control('progress').innerText(),/19 \/ 22/);
     await init();
     await page.evaluate(()=>setup(19,{visited:3}));
     assert.match(await click('one'),/地图呈现完成状态/);
@@ -399,7 +430,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(19);window.freeze=true;});
     assert.match(await click('one'),/未见乌鸦/);
     assert.equal(await page.evaluate(()=>actions.length),32);
-    assert.match(await control('progress').innerText(),/18 \/ 21/);
+    assert.match(await control('progress').innerText(),/18 \/ 22/);
     await init();
     await page.evaluate(()=>{
       setup(20,{open:true,built:2,held:true});
@@ -412,7 +443,7 @@ function fixture({anchors,hints,zh}) {
     assert.equal(await page.evaluate(()=>actions.length),0);
     assert.match(await click('one'),/新礼盒/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[2,3,4]);
-    assert.match(await control('progress').innerText(),/20 \/ 21/);
+    assert.match(await control('progress').innerText(),/20 \/ 22/);
     await init();
     await page.evaluate(()=>{setup(20,{built:3});window.reward=true;});
     assert.match(await click('one'),/新礼盒/);
@@ -423,7 +454,7 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('signal').innerText(),/4 \/ 5/);
     assert.match(await click('one'),/5 座沙堡.*奖励/);
     assert.deepEqual(await page.evaluate(()=>actions),[[20,'target',4]]);
-    assert.match(await control('progress').innerText(),/地图完成 20 \/ 21/);
+    assert.match(await control('progress').innerText(),/地图完成 20 \/ 22/);
     assert.match(await control('signal').innerText(),/5 \/ 5/);
     await click('all');
     assert.equal(await page.evaluate(()=>actions.length),1);
@@ -435,7 +466,7 @@ function fixture({anchors,hints,zh}) {
     });
     await click('one');
     assert.deepEqual(await page.evaluate(()=>actions),[[20,'target',4]]);
-    assert.match(await control('progress').innerText(),/19 \/ 21/);
+    assert.match(await control('progress').innerText(),/19 \/ 22/);
     assert.match(await control('signal').innerText(),/请核对海滩/);
     await init();
     await page.evaluate(()=>setup(20,{built:5}));
@@ -448,7 +479,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(20);window.freeze=true;});
     assert.match(await click('one'),/沙堆未变成沙堡/);
     assert.equal(await page.evaluate(()=>actions.length),2);
-    assert.match(await control('progress').innerText(),/19 \/ 21/);
+    assert.match(await control('progress').innerText(),/19 \/ 22/);
     await init();
     await page.evaluate(()=>{
       setup(21,{open:true});
@@ -461,7 +492,7 @@ function fixture({anchors,hints,zh}) {
     assert.equal(await page.evaluate(()=>actions.length),0);
     assert.match(await click('one'),/新礼盒/);
     assert.deepEqual(await page.evaluate(()=>actions),[[21,'target',0]]);
-    assert.match(await control('progress').innerText(),/21 \/ 21/);
+    assert.match(await control('progress').innerText(),/21 \/ 22/);
     await init();
     await page.evaluate(()=>{
       setup(21);
@@ -471,7 +502,7 @@ function fixture({anchors,hints,zh}) {
       setTimeout(()=>{map.style.pointerEvents='';},50);
     });
     assert.match(await click('one'),/Festive Mini Sign/);
-    assert.match(await control('progress').innerText(),/地图完成 21 \/ 21/);
+    assert.match(await control('progress').innerText(),/地图完成 21 \/ 22/);
     await click('all');
     assert.deepEqual(await page.evaluate(()=>actions),[[21,'target',0]]);
     await init();
@@ -483,7 +514,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(21);window.freeze=true;});
     assert.match(await click('all'),/没有观察到/);
     assert.deepEqual(await page.evaluate(()=>actions),[[21,'target',0]]);
-    assert.match(await control('progress').innerText(),/20 \/ 21/);
+    assert.match(await control('progress').innerText(),/20 \/ 22/);
     await init();
     await page.evaluate(()=>setup(20,{built:5}));
     await click('scan');
@@ -508,16 +539,50 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/21.*独眼巨鹿/);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await init();
-    await page.evaluate(()=>setup(22,{open:true}));
+    await page.evaluate(()=>{
+      setup(22,{open:true});
+      document.querySelector('#scroll-line-container').textContent='找齐壶铃、实心球、哑铃，我就又生龙活虎！';
+      window.tableReward=true;
+    });
+    await click('scan');
+    assert.match(await control('heading').innerText(),/22.*沃尔夫冈/);
+    assert.match(await control('signal').innerText(),/0 \/ 3/);
+    assert.match(await click('one'),/新礼盒/);
+    assert.deepEqual(await page.evaluate(()=>actions),[0,1,2].map(i=>[22,'target',i]));
+    assert.match(await control('progress').innerText(),/22 \/ 22/);
+    await init();
+    await page.evaluate(()=>{
+      setup(22,{collected:[0,2]});
+      window.stayOnWorkout=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/2 \/ 3/);
+    assert.match(await click('all'),/巨型姜饼猪屋/);
+    assert.match(await control('progress').innerText(),/地图完成 22 \/ 22/);
+    await click('one');
+    assert.deepEqual(await page.evaluate(()=>actions),[[22,'target',1]]);
+    await init();
+    await page.evaluate(()=>setup(22,{found:true,collected:[0,1,2]}));
+    assert.match(await click('one'),/沃尔夫冈已现身/);
+    await page.evaluate(()=>setup(22,{missing:true}));
+    assert.match(await click('one'),/未能核对全部器材/);
+    await page.evaluate(()=>setup(22,{unexpected:true}));
+    assert.match(await click('one'),/未能核对全部器材/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(22);window.freeze=true;});
+    assert.match(await click('one'),/器材状态未变化/);
+    assert.deepEqual(await page.evaluate(()=>actions),[[22,'target',0]]);
+    await init();
+    await page.evaluate(()=>setup(23,{open:true}));
     assert.match(await click('one'),/尚未适配/);
-    assert.match(await control('heading').innerText(),/22.*待适配/);
-    assert.equal(await control('guide').innerText(),hints[22]);
-    assert.equal(await page.locator('#scroll-line-container').innerText(),hints[22]);
+    assert.match(await control('heading').innerText(),/23.*待适配/);
+    assert.equal(await control('guide').innerText(),hints[23]);
+    assert.equal(await page.locator('#scroll-line-container').innerText(),hints[23]);
     assert.equal(await page.locator('#arrow-right').isDisabled(),true);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await page.evaluate(()=>document.querySelector('#arrow-left').remove());
     assert.match(await click('scan'),/无法确认关卡编号/);
-    assert.doesNotMatch(await control('heading').innerText(),/22/);
+    assert.doesNotMatch(await control('heading').innerText(),/23/);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await init();
     await page.evaluate(()=>setup(2,{gift:true}));
@@ -565,11 +630,11 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>setup(20,{open:true,built:2,held:true}));
     await click('scan');
     assert.match(await control('signal').innerText(),/2 \/ 5/);
-    await page.evaluate(()=>setup(21,{open:true}));
+    await page.evaluate(()=>setup(22,{open:true}));
     await click('scan');
-    assert.match(await control('signal').innerText(),/已定位独眼/);
+    assert.match(await control('signal').innerText(),/0 \/ 3/);
     if(process.env.PREVIEW_DIR) {
-      // Match the guide rows for the side-by-side README screenshots only.
+      // Match the guide rows for the localized README screenshots only.
       const guide = control('guide');
       const zhHeight = (await guide.boundingBox()).height;
       const switchLanguage = async () => {
@@ -592,12 +657,12 @@ function fixture({anchors,hints,zh}) {
     const msg=await click('all');
     const run=await page.evaluate(()=>({results,wrong:actions.filter(a=>!a[1]||a[1]==='decoy'),taps:actions.length}));
     console.log({msg,...run,errors});
-    assert.deepEqual(run.results,Array.from({length:21},(_,i)=>i+1));
+    assert.deepEqual(run.results,Array.from({length:22},(_,i)=>i+1));
     assert.deepEqual(run.wrong,[]);
     assert.deepEqual(errors,[]);
     assert.match(msg,/未适配|Unsupported/);
-    assert.match(await control('heading').innerText(),/22/);
+    assert.match(await control('heading').innerText(),/23/);
     assert.ok(await page.locator('#openscroll').isHidden());
-    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 21 simulated levels, hidden and revealed Deerclops, slow scroll, sandcastles and bucket recovery, seed piles and delayed crows, marsh bubbles, calf rescue, edge Treeguards, unknown scroll');
+    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 22 simulated levels, partial and completed workouts, missing gear and unresponsive targets, hidden and revealed Deerclops, slow scroll, sandcastles and bucket recovery, seed piles and delayed crows, marsh bubbles, calf rescue, edge Treeguards, unknown scroll');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

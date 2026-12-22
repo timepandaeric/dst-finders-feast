@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.7.0
+// @version      1.8.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 21 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–21 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 22 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–22 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.7.0';
+  const version = '1.8.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -46,7 +46,8 @@
     ['沼泽气泡', 'Marsh bubbles', /泡泡.*沼泽.*透口气|bubbles.*marshes.*for air/i],
     ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i],
     ['建造沙堡', 'Sandcastles', /工具.*堡垒.*融化|tools.*fortresses.*rain/i],
-    ['寻找独眼巨鹿', 'Find Deerclops', /鹿角.*一只眼.*藏|antlers.*one eye.*hidden/i]
+    ['寻找独眼巨鹿', 'Find Deerclops', /鹿角.*一只眼.*藏|antlers.*one eye.*hidden/i],
+    ['沃尔夫冈的训练', 'Wolfgang’s workout', /壶铃.*实心球.*哑铃|bell,?\s+ball.*weights/i]
   ];
 
   const instructions = [
@@ -71,7 +72,8 @@
     ['点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。','Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air.'],
     ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.'],
     ['拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。','Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right.'],
-    ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.']
+    ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.'],
+    ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -98,7 +100,8 @@
     '44.5,22.4 37.6,27.4 36.2,27.9 45.3,31.8 44.4,32.8 48.4,33.6 51.5,34.5 45.8,34.7 86.3,66',
     '77,59 91,83 32,87',
     '25,16.2 31.9,17 44.6,14.6 60.9,14.8 87.6,17.9',
-    '93.5,54'
+    '93.5,54',
+    '87,28 54.7,36.9 48,57.9'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -194,7 +197,27 @@
     if (foundDeer(items)) return say('巨鹿已现身','Deerclops found');
     return items.some(hiddenDeer) ? say('已定位独眼','Eye located') : say('请核对桦树林','Check the grove');
   }
+  // Each picked-up weight leaves a distinct placeholder at its original position.
+  const trainingGear = [
+    ['4539ECB9','D5D6016F'], // kettlebell
+    ['EECE4566','BB1A085C'], // medicine ball
+    ['A15F74BA','3D8B535F']  // dumbbell
+  ];
+  function workout(items) {
+    const slots = locate(22,items);
+    const known = slots.every((p,i) => trainingGear[i].includes(p?.key));
+    const collected = slots.filter((p,i) => p?.key === trainingGear[i][1]).length;
+    const wolfgang = items.some(p => p.key === '20C6586C' && dist(p,66,30) < 0.3);
+    return {slots, known, collected, wolfgang};
+  }
+  function workoutSignal() {
+    const state = workout(board());
+    if (state.wolfgang) return say('沃尔夫冈已现身','Wolfgang found');
+    return state.known ? say('器材已收集 ','Collected ') + state.collected + ' / 3' :
+      say('请核对器材','Check the gear');
+  }
   function appearsSolved(day, items) {
+    if (day === 22) return workout(items).wolfgang;
     if (day === 21) return foundDeer(items);
     const slots = locate(day, items);
     if (!slots.every(Boolean)) return false;
@@ -206,7 +229,7 @@
     return !!cleared[day] && slots.every(a => cleared[day].includes(a.key));
   }
   const gift = () => showing('opengift');
-  const tableGift = () => find('#openmap .dynamic-element[style*="B0CDD9BD"], #openmap .dynamic-element[style*="54D1BC1D"]');
+  const tableGift = () => find('#openmap .dynamic-element[style*="B0CDD9BD"], #openmap .dynamic-element[style*="54D1BC1D"], #openmap .dynamic-element[style*="4C9E1D0C"]');
   const clueText = () => find('#scroll-line-container')?.textContent.replace(/\s+/g,' ').trim() || '';
   const identify = text => chapters.findIndex(c => c && c[2].test(text.replace(/\s+/g,' ')));
   const language = () => (find('#locale-select')?.value || document.documentElement.lang || navigator.language).toLowerCase();
@@ -309,6 +332,9 @@
     note(lastClue);
   }
   function scanMessage() {
+    if (day === 22 && evidence) return say(
+      '沃尔夫冈已现身。请在 Klei 奖励记录中核对巨型姜饼猪屋。',
+      'Wolfgang is here. Check your Klei history for the Giant Gingerbread Pig House.');
     if (day === 21 && evidence) return say(
       '独眼巨鹿已走出树林。请在 Klei 奖励记录中核对 Festive Mini Sign。',
       'Deerclops has left the grove. Check Klei history for the Festive Mini Sign.');
@@ -500,6 +526,21 @@
         getComputedStyle(document.body).pointerEvents !== 'none');
       requireThat(await waitFor(ready,10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
     }
+    async function collectGear() {
+      await loop(trainingGear.length, async i => {
+        await waitForMap();
+        const state = workout(board());
+        if (newGift() || state.wolfgang) return;
+        requireThat(state.known,'未能核对全部器材，请等地图加载后再检测。','Could not verify all three gear locations. Scan again after the map loads.');
+        if (state.slots[i].key === trainingGear[i][1]) return;
+        // Aim at the solid left end of the dumbbell, not its thin handle.
+        await hit(state.slots[i],label(i),i === 2 ? 0.23 : 0.5,i === 0 ? 0.68 : 0.5,400);
+        requireThat(await waitFor(() => newGift() || get(i)?.key === trainingGear[i][1] ||
+          workout(board()).wolfgang,4000),
+          '器材状态未变化，已暂停。请检查网络后再试。','Gear unchanged. Check your connection and try again.');
+        ui('signal').textContent = workoutSignal();
+      });
+    }
     async function attractCrows() {
       requireThat(fixed.every(isSeed),'未找到全部 3 堆种子，请等地图加载后重试。','Wait for all 3 seed piles to load and retry.');
       await loop(fixed.length, async i => {
@@ -575,6 +616,7 @@
       else if (n === 18) await marshBubbles();
       else if (n === 19) await attractCrows();
       else if (n === 20) await sandcastles();
+      else if (n === 22) await collectGear();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -640,7 +682,7 @@
         await scan();
         if (day === n) {
           status(awarded ? say('已看到新礼盒，暂无下一条卷轴。','New gift. No further scroll yet.') :
-            (n === 20 || n === 21) && evidence ? scanMessage() :
+            [20,21,22].includes(n) && evidence ? scanMessage() :
             n === 16 && evidence ? say('3 只小牛已出现，未看到新礼盒，请核对奖励记录。','All 3 calves are visible. No new gift observed. Check Klei history.') :
             say('没有观察到新礼盒或下一卷。请核对地图和奖励记录。','No new gift or scroll. Check map and rewards.'));
           break;
@@ -808,7 +850,7 @@
   function draw() {
     const folded = box.classList.contains('small');
     // Visual completion is separate from account delivery.
-    const mapDone = (day === 20 || day === 21) && evidence && passed < day;
+    const mapDone = [20,21,22].includes(day) && evidence && passed < day;
     const progress = mapDone ? day : passed;
     const labels = {
       handle: say('寻宝盛宴','Finder’s Feast'), language:say('EN','中文'),
@@ -823,7 +865,7 @@
       progress:(mapDone ? say('地图完成 ','Map solved ') : say('已确认通过 ','Confirmed ')) + progress + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
         day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
-        day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() :
+        day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
