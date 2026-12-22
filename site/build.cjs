@@ -29,6 +29,21 @@ const days = pairs('chapters');
 const steps = pairs('instructions');
 const n = days.length;
 assert(n > 0 && n === steps.length, 'Check puzzle names and instructions');
+const readme = require('./readme.cjs');
+const gifts = require('./rewards.json');
+assert.equal(gifts.length,n,'Provide a reward and a clue for every supported day');
+for (const [k,g] of gifts.entries()) {
+  assert.equal(g.day,k+1,'Reward order does not match puzzle order');
+  for (const key of ['name','item','clue','tip']) {
+    assert(Array.isArray(g[key]) && g[key].length===2 &&
+      g[key].every(value=>typeof value==='string' && value.trim()), 'Missing '+key+' on day '+g.day);
+  }
+  assert.match(g.icon,/^[a-z0-9-]+$/);
+  assert.match(g.scroll,/^[a-f0-9]{40}\/zh-CN\/strings\.po#L\d+-L\d+$/);
+  g.link = 'https://github.com/kleientertainment/FindersFeastLocale/blob/' + g.scroll;
+}
+const generated = new Map();
+const release = [];
 const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const art = 'preview.jpg';
 const game = 'https://findersfeast.klei.com/';
@@ -47,8 +62,8 @@ function page(i) {
   const name = t('寻宝盛宴解谜助手','Finder’s Feast Puzzle Helper');
   const title = t(`饥荒联机版寻宝盛宴自动解谜脚本与第 1–${n} 关攻略 | Finder’s Feast`,
     `Finder’s Feast Puzzle Solver & Guide for Days 1–${n} | Don’t Starve Together`);
-  const description = t(`《饥荒联机版》寻宝盛宴第 1–${n} 关解法，最新支持「${days.at(-1)[i]}」。按目标搜索攻略，或安装篡改猴脚本自动识别中英文卷轴、连续补关。`,
-    `Find solutions for days 1–${n} of Klei’s Finder’s Feast, including ${days.at(-1)[i]}. Install the DST Tampermonkey userscript to read scrolls and catch up on missed puzzles.`);
+  const description = t(`《饥荒联机版》寻宝盛宴第 1–${n} 关奖励图鉴与解法，最新支持「${days.at(-1)[i]}」。按物品搜索攻略，或安装篡改猴脚本识别中英文卷轴、连续补关。`,
+    `Find rewards and solutions for days 1–${n} of Klei’s Finder’s Feast, including ${days.at(-1)[i]}. Install the DST Tampermonkey userscript to read scrolls and catch up on missed puzzles.`);
   const faq = [
     [t('安装后看不到助手怎么办？','Why can’t I see the helper?'),
      t('确认篡改猴和脚本都已启用，并允许扩展在活动网站运行。刷新活动页，在右下角查找面板。若面板挡住礼盒，可以拖动标题栏。','Enable both Tampermonkey and the script, allow the extension on the event site and reload. Look in the lower right. Drag the title bar to move the panel.')],
@@ -56,8 +71,10 @@ function page(i) {
      t('出现礼盒、遇到未知卷轴或地图没有反馈时，助手会暂停。关闭礼盒，等地图加载完再点「检测」。新谜语需要等脚本适配。','The helper pauses on gifts, unknown scrolls or missing map feedback. Close the gift, wait for the map and select Scan. New riddles need new script rules.')],
     [t('怎样确认奖励到账？','How do I verify a reward?'),
      t('进度条依据卷轴和本次看到的新礼盒。地图上的变化只能帮助判断进度，奖励到账请查看 Klei 交易记录。助手不会读取你的交易记录。','The progress bar follows scrolls and new gifts. To confirm delivery, check your Klei transaction history. The helper does not read your transactions.')],
+    [t('新谜语什么时候能自动解？','When will the next puzzle be supported?'),
+     t('需要先核实新卷轴和地图目标。图鉴列出助手已支持的关卡。遇到未知谜语时，请先检查更新。','New scrolls and targets need to be verified first. The guide lists supported puzzles. Check for updates if a scroll is unknown.')],
     [t('怎样获取新版本？','How do I update?'),
-     t('开启篡改猴自动更新，或在助手底部点击「检查更新」。如果出现「立即更新」，点击后在篡改猴中确认，再刷新活动页。','Enable automatic updates in Tampermonkey or check for updates at the bottom of the panel. Confirm the new version in Tampermonkey, then reload the event page.')]
+     t('开启篡改猴自动更新。打开活动页时助手还会检查一次，成功结果缓存 1 小时。点「检查更新」可跳过本地缓存。发现新版后，点「立即更新」，在篡改猴中确认并刷新活动页。v1.1.0 及更早的本地版需要手动更新一次，出现两个面板时请停用旧版。','Enable automatic updates in Tampermonkey. The helper also checks on page load and caches results for one hour. Select Check updates to skip the cache, confirm in Tampermonkey and reload. Upgrade local versions up to v1.1.0 manually once. Disable any duplicate copy.')]
   ];
   const schema = {'@context':'https://schema.org','@graph':[
     {'@type':'SoftwareApplication', name, url, description, inLanguage:lang, softwareVersion:version,
@@ -66,13 +83,35 @@ function page(i) {
     {'@type':'FAQPage', inLanguage:lang, mainEntity:faq.map(([q,a])=>({
       '@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
   ]};
-  const log = read(t('README.md','README_EN.md')).split(t('## 更新日志','## Changelog'))[1].split(/\r?\n## /)[0];
+  const file = t('README.md','README_EN.md');
+  const previous = read(file).replaceAll('\r\n','\n');
+  const offline = previous.match(/<!-- offline -->[\s\S]*?<!-- end -->/)?.[0] || '';
+  const log = previous.split(t('## 更新日志','## Changelog'))[1].split(/\n## /)[0];
   const entries = [...log.matchAll(/^\*\*([\d.]+)\*\*\s*(?:—\s*)?(.+)$/gm)];
   assert(entries.length, 'Missing release notes in ' + lang);
-  const guide = days.map((day,k) => `<li id="day-${k+1}" data-other="${esc(day[1-i])}">
-    <a href="#day-${k+1}"><small>${t('第 '+(k+1)+' 关','Day '+(k+1))}</small>${esc(day[i])}</a>
-    <p>${esc(steps[k][i])}</p></li>`).reverse().join('\n');
-  const nav = [t('安装指南','Setup'),t('关卡攻略','Puzzles'),t('常见问题','FAQ'),t('更新日志','Updates')];
+  assert.equal(entries[0][1],version,'The latest release notes must match the script');
+  release.push(entries[0][2].trim());
+  const docs=readme({i,version,n,days,steps,gifts,install,tm,game,repo,rewards,url,faq,entries,
+    offline:offline ? offline+'\n\n' : '',esc});
+  generated.set(file,docs.content);
+  const code=t('zh','en');
+  generated.set('docs/install-'+code+'.svg',docs.button);
+  generated.set('docs/status-'+code+'.svg',docs.badges);
+  const guide = gifts.map((g,k) => {
+    const extra = [days[k][1-i],...g.item,...g.name,g.clue[1-i]].join(' ');
+    const sub = g.item[1] === 'Currency' ? '' : t(g.name[1],g.item[1]);
+    return `<li id="day-${g.day}" data-other="${esc(extra)}">
+    <a href="#day-${g.day}"><small>${t('第 '+g.day+' 关','Day '+g.day)}</small>${esc(days[k][i])}</a>
+    <p>${esc(steps[k][i])}</p>
+    <div class="loot"><img loading="lazy" width="62" height="62" alt="" src="${prefix}rewards/${g.icon}.webp">
+      <div><b>${esc(g.name[i])}</b>${sub ? '<span>'+esc(sub)+'</span>' : ''}</div>
+    </div>
+    <details><summary>${t('谜面提示与步骤','Clue and walkthrough')}</summary>
+      <p><em>${esc(g.clue[i])}</em></p><p>${esc(g.tip[i])}</p>
+      <a href="${g.link}">${t('Klei 原卷轴','Original Klei riddle')} ↗</a>
+    </details></li>`;
+  }).reverse().join('\n');
+  const nav = [t('安装指南','Setup'),t('奖励图鉴','Rewards'),t('常见问题','FAQ'),t('更新日志','Updates')];
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -126,7 +165,8 @@ ${['setup','guide','faq','updates'].map((id,k)=>`<a class="jump" href="#${id}">$
 <section id="guide"><div class="wrap">
 <div class="label">${t(`第 1–${n} 关`,`Days 1–${n}`)}</div>
 <div class="row"><h2>${nav[1]}</h2>
-<label hidden>${icon('M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0')}<input type="search" aria-label="${t('搜索关卡','Search puzzles')}" placeholder="${t('输入关卡编号或目标名称','Search by day or object')}"></label></div>
+<label hidden>${icon('M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0')}<input type="search" aria-label="${t('搜索关卡和奖励','Search puzzles and rewards')}" placeholder="${t('搜关卡、物品或奖励','Day, object or reward')}"></label></div>
+<div class="guide-note">${t('图标为原创示意图。领取情况请查看','Icons are original illustrations. Verify delivery in ')}<a href="${rewards}">${t('Klei 交易记录','Klei history')} ↗</a></div>
 <ul>${guide}</ul><p hidden id="empty" role="status">${t('没有匹配的关卡，试试其他名称或编号。','No matches. Try another name or day number.')}</p>
 </div></section>
 <section class="wrap" id="faq"><h2>${nav[2]}</h2>
@@ -141,12 +181,29 @@ ${entries.slice(0,3).map(([,v,body])=>`<article><strong>v${v}</strong><p>${esc(b
 }
 
 fs.mkdirSync(path.join(out,'en'),{recursive:true});
+fs.mkdirSync(path.join(out,'rewards'),{recursive:true});
+for (const icon of new Set(gifts.map(g=>g.icon))) {
+  const file = icon+'.webp';
+  fs.copyFileSync(path.join(root,'docs','rewards',file),path.join(out,'rewards',file));
+}
 for (const file of ['guide.css','guide.js','forest.webp',art,'compass.svg'])
   fs.copyFileSync(path.join(__dirname,file),path.join(out,file));
 for (const file of ['zh.png','en.png'])
   fs.copyFileSync(path.join(root,'docs',file),path.join(out,file));
 write('index.html', page(0));
 write('en/index.html', page(1));
+for (const [file,content] of generated) {
+  if (process.argv.includes('--write')) fs.writeFileSync(path.join(root,file),content);
+  if (process.argv.includes('--check')) assert(read(file).replaceAll('\r\n','\n')===content,
+    file+' is stale. Run node site/build.cjs --write');
+}
+if (process.argv.includes('--release-notes')) {
+  const body = [
+    '[安装或更新 · Install or update]('+install+') · [中文图鉴]('+base+'#guide) · [English guide]('+urls[1]+'#guide)',
+    '### 中文',release[0], '### English',release[1]
+  ].join('\n\n');
+  fs.writeFileSync(path.join(root,'release-notes.md'),body+'\n');
+}
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}

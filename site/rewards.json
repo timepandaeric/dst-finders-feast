@@ -1,0 +1,191 @@
+[
+  {
+    "day": 1,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L19-L20",
+    "icon": "armor",
+    "name": ["礼品包装木甲", "Gift-Wrapped Wood Armor"],
+    "item": ["木甲", "Log Suit"],
+    "clue": ["一身木板衣，列队晒太阳。浪花够不着，碎片散沙上。", "We stand on the sand in coats of planks. Who can leave us in splinters?"],
+    "tip": ["从海滩一端向另一端清点。一个箱子要敲好几次，等它碎成木片再移到下一个。", "Work along the shoreline. Hit each crate until it breaks, then move to the next."]
+  },
+  {
+    "day": 2,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L24-L25",
+    "icon": "backpack",
+    "name": ["圣诞大礼包", "Yule Lug"],
+    "item": ["背包", "Backpack"],
+    "clue": ["十六处绿叶，哪几丛藏着一口甜？", "Sixteen little harvests hide among the leaves. Which bushes still bear fruit?"],
+    "tip": ["贴着地图边缘绕一圈，再查中间。右下方靠近边界也有一丛，只点还挂着果子的。", "Trace the edges first, including the bottom right. Sweep the center next and skip bare bushes."]
+  },
+  {
+    "day": 3,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L29-L30",
+    "icon": "boomerang",
+    "name": ["槲寄镖", "Missiletoe"],
+    "item": ["回旋镖", "Boomerang"],
+    "clue": ["谁家宝贝落在地上，妈妈却从高处守望？", "A fragile bundle lies below a mother with a very high lookout. Where does it belong?"],
+    "tip": ["先点地上的蛋，再点一个空巢。看到蛋落进巢里后再拿下一枚，手里有蛋时先找空巢。", "Choose a loose egg, then an empty nest. Wait for the egg to settle before picking up the next one."]
+  },
+  {
+    "day": 4,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L34-L35",
+    "icon": "brush",
+    "name": ["节庆刷子", "Festive Brush"],
+    "item": ["刷子", "Brush"],
+    "clue": ["长耳朵偷吃了菜园里的宝贝，该躲回哪儿？", "The long-eared thieves have had their fill of roots. Where can they hide?"],
+    "tip": ["沿洞口找露在外面的兔子。点到兔子缩进去就换下一个，空洞不用点。", "Look for rabbits above ground. Tap each rabbit to send it home and skip the empty holes."]
+  },
+  {
+    "day": 5,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L39-L40",
+    "icon": "points",
+    "name": ["600 科雷点数", "600 Klei Points"],
+    "item": ["点数", "Currency"],
+    "clue": ["糖果屋前来拜访，敲几声门才有礼貌？", "How many knocks count as good manners at a house made of sweets?"],
+    "tip": ["先看左上角。对准每间屋子底部的门连敲三下，门的位置会随房屋朝向变化。", "Start in the upper left. Knock on the door itself three times. The door can sit to either side of the roof."]
+  },
+  {
+    "day": 6,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L44-L45",
+    "icon": "campfire",
+    "name": ["拐杖糖营火", "Candy Cane Campfire"],
+    "item": ["营火", "Campfire"],
+    "clue": ["石缝闪金光，空着双手可挖不动。", "Gold glints in the stone. What should you pick up before you swing?"],
+    "tip": ["在右侧蜘蛛女王附近取镐。矿石有时挨得很近，逐块点到金纹消失。镐子损坏后原地再取一把。", "Get the pickaxe near the Spider Queen on the right. Mine each gold-streaked rock until its veins disappear. Return for a fresh pickaxe if it breaks."]
+  },
+  {
+    "day": 7,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L49-L50",
+    "icon": "desk",
+    "name": ["礼尚往来制图桌", "Gift-Mapping Station"],
+    "item": ["制图桌", "Cartographer’s Desk"],
+    "clue": ["从前站得高，如今横着睡。谁躲在空心里？", "Once tall, now lying on my side. Who lives in my hollow heart?"],
+    "tip": ["全图有 15 根候选倒木。每根试一次，蜘蛛出现就停，不需要把剩下的点完。", "Try the fallen logs one by one. There are 15 possible hiding places. Stop as soon as the spider appears."]
+  },
+  {
+    "day": 8,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L54-L55",
+    "icon": "hat",
+    "name": ["节庆绒毛猫帽", "Festive Fluff Cat Cap"],
+    "item": ["猫帽", "Cat Cap"],
+    "clue": ["雪仗要开始了，圆滚滚的弹药都装在哪儿？", "A snowball fight is brewing. Which buckets hold the ammunition?"],
+    "tip": ["沿左侧雪原向下找，再检查底边。目标是冒出白色雪球的桶，空桶可以跳过。", "Follow the snowy western side down to the bottom edge. Pick the buckets topped with snowballs and leave the empty ones alone."]
+  },
+  {
+    "day": 9,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L59-L60",
+    "icon": "gramophone",
+    "name": ["姜饼留声机", "Gingerbread Gramophone"],
+    "item": ["留声机", "Gramophone"],
+    "clue": ["木板屋里一片黑，谁来替邻居点亮窗户？", "The windows are dark in a village of wooden houses. Can you light them all?"],
+    "tip": ["先找到猪王，再绕着它检查木屋。点暗着的房屋，亮起后就换下一间。", "Find the Pig King and circle the nearby houses. Tap each dark house once and check that the windows light up."]
+  },
+  {
+    "day": 10,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L64-L65",
+    "icon": "spools",
+    "name": ["675 线轴", "675 Spools"],
+    "item": ["线轴", "Currency"],
+    "clue": ["嗡嗡的小合唱，每个大蜂窝只要一对歌手。", "A buzzing duet at each big hive. How many singers should you leave?"],
+    "tip": ["逐个数大蜂窝旁飞着的蜜蜂。每点一次就等蜜蜂停稳，刚好两只时不要再点。", "Count the bees beside one large hive at a time. After each tap let the bees settle, then stop at two."]
+  },
+  {
+    "day": 11,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L69-L70",
+    "icon": "table",
+    "name": ["节日潘趣茶几", "Holiday Punch Table"],
+    "item": ["茶几", "End Table / Stagehand"],
+    "clue": ["沼泽里的带鳍邻居，谁还没站好？", "Which finned neighbors in the marsh still need to stand up straight?"],
+    "tip": ["在上方沼泽找鱼人。点击会切换姿势，坐着或趴着的继续点，站直的跳过。", "Look in the upper marsh. Cycle seated or prone Merms through their poses and leave standing Merms alone."]
+  },
+  {
+    "day": 12,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L74-L75",
+    "icon": "fireplace",
+    "name": ["节庆壁炉", "Festive Fireplace"],
+    "item": ["火坑", "Fire Pit"],
+    "clue": ["尖牙里藏着哈欠，谁已经听着摇篮曲睡着了？", "Which sharp-toothed creatures have already drifted off to a lullaby?"],
+    "tip": ["看姿势再点，只选伏地熟睡的猎犬。避开站立或已经醒来的猎犬。", "Check the pose before tapping. Choose only the hounds lying asleep. Avoid standing or awake hounds."]
+  },
+  {
+    "day": 13,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L79-L80",
+    "icon": "hoe",
+    "name": ["薄荷金园艺锄", "Pepperminted Garden Hoe"],
+    "item": ["黄金园艺锄", "Splendid Garden Hoe"],
+    "clue": ["烤点心之前，要先让八处火光都亮起来。", "Eight warm spots for a toasted snack. Which ones are still cold?"],
+    "tip": ["从上到下检查石圈和柴堆。只点还没有火焰的营火，最后检查地图底边。", "Sweep from top to bottom for fire rings and wood piles. Light only the cold ones and check the lower edge before finishing."]
+  },
+  {
+    "day": 14,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L84-L85",
+    "icon": "axe",
+    "name": ["薄荷金斧头", "Pepperminted Axe"],
+    "item": ["黄金斧头", "Luxury Axe"],
+    "clue": ["地上长出一打小伞，两把挤在一起也要算清。", "A dozen tiny umbrellas grow underfoot. Can you spot the overlapping pair?"],
+    "tip": ["地图上方中间有两簇靠得很近。采走一簇后再看原位附近，别漏掉下方那一簇。", "Look near the upper center for two close clusters. Pick one, then check just below it for the second."]
+  },
+  {
+    "day": 15,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L89-L90",
+    "icon": "points",
+    "name": ["600 科雷点数", "600 Klei Points"],
+    "item": ["点数", "Currency"],
+    "clue": ["大块头睡得沉，什么响动能把它吵醒？", "A shaggy giant sleeps through winter. What can make a loud enough wake-up call?"],
+    "tip": ["在海滩找椰子，右侧蜘蛛女王附近找绳子，右下沼泽找火药。点击熊獾旁的科学机器，再点合成的椰弹。", "Collect a coconut on the beach, rope near the Spider Queen and gunpowder in the lower-right marsh. Use the Science Machine by Bearger, then tap the Coconade."]
+  },
+  {
+    "day": 16,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L94-L95",
+    "icon": "pickaxe",
+    "name": ["薄荷金鹤嘴锄", "Pepperminted Pickaxe"],
+    "item": ["黄金鹤嘴锄", "Opulent Pickaxe"],
+    "clue": ["草原上的小家伙，被哪几堆毛绊住了？", "Three little calves are tangled up on the plains. What is hiding them?"],
+    "tip": ["先找成年牛。右侧两堆、左下角一堆，逐堆反复点击，直到小牛探出头。", "Look beside adult Beefalo. Keep tapping each of the two piles on the right and the one at bottom left until a calf appears."]
+  },
+  {
+    "day": 17,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L99-L100",
+    "icon": "pitchfork",
+    "name": ["薄荷金干草叉", "Pepperminted Pitchfork"],
+    "item": ["黄金干草叉", "Snazzy Pitchfork"],
+    "clue": ["有些常青树也会动，能认出林中的三位守卫吗？", "Three sentries blend into the evergreens. Which trees could walk away?"],
+    "tip": ["依次检查右上、左侧中部和右下。左侧那只紧贴画面边界，点露在地图内的树干。", "Check the top right, middle left and bottom right. The left Treeguard is partly off the map, so aim at the visible trunk."]
+  },
+  {
+    "day": 18,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L104-L105",
+    "icon": "shovel",
+    "name": ["薄荷金铲子", "Pepperminted Shovel"],
+    "item": ["黄金铲子", "Regal Shovel"],
+    "clue": ["水面一串串气泡，是谁想上来换口气？", "Bubbles rise in the marsh. Who needs a breath of air?"],
+    "tip": ["上方沼泽有 8 处，右下角独立池塘还有 1 处。点气泡让鱼人浮起来，已经露头的不用再点。", "Tap eight clusters in the upper marsh and one in the isolated lower-right pond. Skip any Merm already above water."]
+  },
+  {
+    "day": 19,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L109-L110",
+    "icon": "icebox",
+    "name": ["糖霜冰箱", "Frosted Ice Box"],
+    "item": ["冰箱", "Ice Box"],
+    "clue": ["黑羽食客饿了，谁在地上撒下了三份晚餐？", "Three scattered meals await hungry black birds. Where will the flock land?"],
+    "tip": ["依次检查右侧、右下、左下的种子。每点一下稍等，乌鸦落下后种子仍可能留在原地。", "Check the right, lower right and lower left. Pause between taps. The seeds may stay visible even after crows land."]
+  },
+  {
+    "day": 20,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L114-L115",
+    "icon": "spools",
+    "name": ["675 线轴", "675 Spools"],
+    "item": ["线轴", "Currency"],
+    "clue": ["什么堡垒只需一只桶，一场雨就能拆掉？", "What kind of fortress needs a bucket and falls apart in the rain?"],
+    "tip": ["先取左上角的红桶，沿海滩从左往右建造。已有沙堡的地方跳过，沙堆没变化时再取一次桶。", "Take the red bucket at the upper left and work along the beach from left to right. Skip finished castles. Pick up the bucket again if nothing changes."]
+  },
+  {
+    "day": 21,
+    "scroll": "d68a5cba1cefd9f6e3f85c43e12ead2af3c5f8f2/zh-CN/strings.po#L119-L120",
+    "icon": "sign",
+    "name": ["小木牌皮肤", "Festive Mini Sign"],
+    "item": ["小木牌", "Mini Sign"],
+    "clue": ["鹿角从树梢探出来，叶缝里有几只眼睛？", "Antlers poke through the canopy. How many eyes are peering back at you?"],
+    "tip": ["在右侧中部找到牛群，沿右边缘看红褐色桦树。点树叶间露出的白色独眼，巨鹿走到雪地就停。", "Look beside the Beefalo at the middle right. Tap the white eye between the red and brown birchnut trees. Stop when Deerclops moves onto the snow."]
+  }
+]

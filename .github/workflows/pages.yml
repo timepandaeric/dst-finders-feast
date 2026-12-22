@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: node site/build.cjs
+      - run: node site/build.cjs --write --check
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -38,3 +38,37 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+  sync:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Refresh both guides and badges
+        run: |
+          node site/build.cjs --write --check --release-notes
+          git add -- README.md README_EN.md docs/status-*.svg docs/install-*.svg
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync bilingual reward guides'
+            git push origin HEAD:main
+          fi
+      - name: Publish a release only for a new script version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          script=finders-feast.user.js
+          current=$(awk '$2 == "@version" {print $3;exit}' "$script")
+          previous=$(git show "$GITHUB_SHA^:$script" | awk '$2 == "@version" && !seen++ {print $3}')
+          [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$current" == "$previous" ]]; then exit 0; fi
+          if [[ "$(printf '%s\n' "$current" "$previous" | sort -V | tail -1)" != "$current" ]]; then exit 0; fi
+          tag="v$current"
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]]; then exit 0; fi
+          gh release create "$tag" --target "$(git rev-parse HEAD)" --title "$tag · 寻宝盛宴 / Finder’s Feast" --notes-file release-notes.md

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="48" viewBox="0 0 222 48">
+  <rect width="221" height="47" x=".5" y=".5" rx="8" fill="#f5d083" stroke="#a37630"/>
+  <path d="M34 13v14m-6-6 6 6 6-6M24 28v6h20v-6" stroke="#132d26" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="130" y="30" font-family="system-ui, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#132d26">Install script</text>
+</svg>
