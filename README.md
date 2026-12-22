@@ -30,8 +30,7 @@
 用「检测」读取桌上最新的卷轴，核对进度。选「解当前关」只做这一关，选「连续补关」按顺序追赶进度。拖动标题栏可避开礼盒，双击可复位。运行时保持活动页在前台，按 **Esc** 停止。
 
 <p align="center">
-  <img src="docs/zh.png" alt="中文解谜面板" width="45%">
-  <img src="docs/en.png" alt="英文解谜面板" width="45%">
+  <img src="docs/zh.png" alt="中文解谜面板" width="342">
 </p>
 
 <a name="rewards"></a>

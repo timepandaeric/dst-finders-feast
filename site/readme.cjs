@@ -94,8 +94,7 @@ ${offline}## ${t('🧭 功能与界面','🧭 Controls and preview')}
 ${controls}
 
 <p align="center">
-  <img src="docs/zh.png" alt="${t('中文解谜面板','Chinese panel')}" width="45%">
-  <img src="docs/en.png" alt="${t('英文解谜面板','English panel')}" width="45%">
+  <img src="docs/${lang}.png" alt="${t('中文解谜面板','English puzzle helper panel')}" width="342">
 </p>
 
 <a name="rewards"></a>

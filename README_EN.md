@@ -30,8 +30,7 @@
 Use **Scan** to read the newest scroll and check progress. Choose **Solve** for one puzzle or **Continue** to catch up in order. Drag the title bar to move the panel or double-click to reset it. Keep the event tab active and press **Esc** to stop.
 
 <p align="center">
-  <img src="docs/zh.png" alt="Chinese panel" width="45%">
-  <img src="docs/en.png" alt="English panel" width="45%">
+  <img src="docs/en.png" alt="English puzzle helper panel" width="342">
 </p>
 
 <a name="rewards"></a>
