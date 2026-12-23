@@ -68,7 +68,7 @@ function page(i) {
     [t('安装后看不到助手怎么办？','Why can’t I see the helper?'),
      t('确认篡改猴和脚本都已启用，并允许扩展在活动网站运行。刷新活动页，在右下角查找面板。若面板挡住礼盒，可以拖动标题栏。','Enable both Tampermonkey and the script, allow the extension on the event site and reload. Look in the lower right. Drag the title bar to move the panel.')],
     [t('连续补关为什么停了？','Why did Continue pause?'),
-     t('出现礼盒、遇到未知卷轴或地图没有反馈时，助手会暂停。关闭礼盒，等地图加载完再点「检测」。新谜语需要等脚本适配。','The helper pauses on gifts, unknown scrolls or missing map feedback. Close the gift, wait for the map and select Scan. New riddles need new script rules.')],
+     t('「连续补关」会等礼盒动画结束、地图恢复后自动读取下一卷。若多次读取仍是上一卷、遇到未知谜语或地图没有响应，助手会暂停。可查看「卷轴和操作记录」了解原因。','Continue waits for the gift animation to finish and the map to respond, then reads the next scroll. It pauses if the previous riddle persists after several checks, the new riddle is unknown or the map stops responding. See Riddle and activity for details.')],
     [t('怎样确认奖励到账？','How do I verify a reward?'),
      t('进度条依据卷轴和本次看到的新礼盒。地图上的变化只能帮助判断进度，奖励到账请查看 Klei 交易记录。助手不会读取你的交易记录。','The progress bar follows scrolls and new gifts. To confirm delivery, check your Klei transaction history. The helper does not read your transactions.')],
     [t('新谜语什么时候能自动解？','When will the next puzzle be supported?'),
@@ -103,7 +103,7 @@ function page(i) {
     return `<li id="day-${g.day}" data-other="${esc(extra)}">
     <a href="#day-${g.day}"><small>${t('第 '+g.day+' 关','Day '+g.day)}</small>${esc(days[k][i])}</a>
     <p>${esc(steps[k][i])}</p>
-    <div class="loot"><img loading="lazy" width="62" height="62" alt="" src="${prefix}rewards/${g.icon}.webp">
+    <div class="loot"><img loading="lazy" width="62" height="62" alt="" src="${prefix}rewards/${g.icon}.png">
       <div><b>${esc(g.name[i])}</b>${sub ? '<span>'+esc(sub)+'</span>' : ''}</div>
     </div>
     <details><summary>${t('谜面提示与步骤','Clue and walkthrough')}</summary>
@@ -166,7 +166,7 @@ ${['setup','guide','faq','updates'].map((id,k)=>`<a class="jump" href="#${id}">$
 <div class="label">${t(`第 1–${n} 关`,`Days 1–${n}`)}</div>
 <div class="row"><h2>${nav[1]}</h2>
 <label hidden>${icon('M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0')}<input type="search" aria-label="${t('搜索关卡和奖励','Search puzzles and rewards')}" placeholder="${t('搜关卡、物品或奖励','Day, object or reward')}"></label></div>
-<div class="guide-note">${t('图标为原创示意图。领取情况请查看','Icons are original illustrations. Verify delivery in ')}<a href="${rewards}">${t('Klei 交易记录','Klei history')} ↗</a></div>
+<div class="guide-note">${t('奖励图标来自 Klei。核对到账请查看','Reward icons by Klei. Verify delivery in ')}<a href="${rewards}">${t('Klei 交易记录','Klei history')} ↗</a></div>
 <ul>${guide}</ul><p hidden id="empty" role="status">${t('没有匹配的关卡，试试其他名称或编号。','No matches. Try another name or day number.')}</p>
 </div></section>
 <section class="wrap" id="faq"><h2>${nav[2]}</h2>
@@ -182,8 +182,10 @@ ${entries.slice(0,3).map(([,v,body])=>`<article><strong>v${v}</strong><p>${esc(b
 
 fs.mkdirSync(path.join(out,'en'),{recursive:true});
 fs.mkdirSync(path.join(out,'rewards'),{recursive:true});
+const sources = require('../docs/rewards/sources.json');
 for (const icon of new Set(gifts.map(g=>g.icon))) {
-  const file = icon+'.webp';
+  const file = icon+'.png';
+  assert(['https://items.kleientertainment.com','https://accounts.klei.com'].includes(new URL(sources[file]).origin), 'Check official icon source for '+file);
   fs.copyFileSync(path.join(root,'docs','rewards',file),path.join(out,'rewards',file));
 }
 for (const file of ['guide.css','guide.js','forest.webp',art,'compass.svg'])

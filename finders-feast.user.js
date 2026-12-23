@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.8.0
+// @version      1.8.7
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with the first 22 Finder's Feast puzzles.
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.8.0';
+  const version = '1.8.7';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -56,7 +56,7 @@
     ['采摘分布在全图的 16 丛浆果。','Pick all 16 berry bushes across the map.'],
     ['一次拿一枚蛋，放进空巢，共 7 枚。','Return 7 eggs to empty nests, one at a time.'],
     ['让 9 只兔子缩回洞里。','Send 9 rabbits back into their holes.'],
-    ['左上方 5 间姜饼屋，每扇门敲 3 下。','Knock three times on each of the 5 doors.'],
+    ['左上方有 5 间姜饼屋。每扇关着的门敲 3 下，别漏掉最左边的窄屋。','Knock three times on each closed door in the upper left. Include the narrow house on the far left.'],
     ['用镐子开采 12 处矿，耐久耗尽后再取。','Mine 12 veins. Replace the pickaxe as needed.'],
     ['检查倒木，找到蜘蛛就停。','Search fallen logs until the spider appears.'],
     ['找齐 9 个装满雪球的木桶。','Find all 9 snowball buckets.'],
@@ -90,7 +90,7 @@
     '13,22 9.1,27.4 27.8,38 6.5,45.6 30,62 5.4,71 75,71 56,93 88.6,97.4',
     '37.1,61.1 39.3,62.5 55.5,66 53.8,69.4 33.7,74.5 57,77.8 50,82',
     '4,42 30,54.4 65,59 68,75 23,91',
-    '44.8,23.1 25.3,25.9 46.6,26.3 55.9,30.1 45.4,36.9 41.3,38.1',
+    '44.8,23.1 25.3,25.9 46.6,26.1 55.9,30.1 45.4,36.9 41.3,38.1',
     '94,27 77,35 92,37 12,42 92,68 7,76',
     '87,22.9 63.1,31.6 16.1,35.1 35.5,46 89,50 54,61 18,75 78,85.7',
     '10.6,21 57.2,21 51,21.8 57.3,21.9 80.4,25.1 40.6,43.9 90.1,47.1 61,56.6 11,63.6 93.4,75.5 13.3,79.3 65,90.6',
@@ -131,7 +131,9 @@
   }
   const dist = (a, x, y) => Math.hypot(a.x - x, a.y - y);
   function locate(day, items) {
-    const free = new Set(items);
+    // A repaint can leave an unrelated layer at exactly the same landmark.
+    const free = new Set(day === 11 ? items.filter(knownMerm) :
+      day === 12 ? items.filter(p => p.key === '92F59F5D') : items);
     return landmarks[day].map(([x,y]) => {
       let best, radius = 0.44;
       for (const a of free) {
@@ -142,7 +144,9 @@
       return best;
     });
   }
-  function bees(items, hives) {
+  function hiveState(items = board()) {
+    const hives = locate(10,items);
+    const known = hives.every(h => h?.key === 'C79C01B0' || h?.key === 'D7ACB8A2');
     const counts = hives.map(() => 0);
     for (const bee of items.filter(a => a.el.classList.contains('floating-bee') || a.key === '8F19039C')) {
       let index = -1, limit = 6;
@@ -153,7 +157,18 @@
       });
       if (index >= 0) counts[index]++;
     }
-    return counts;
+    return {hives, counts, known};
+  }
+  function hiveSignal(state = hiveState()) {
+    return state.known ? say('蜜蜂 ','Bees ') + state.counts.join(' · ') : say('请核对蜂窝','Check hives');
+  }
+  const proneMerm = 'F4B92939';
+  const seatedMerm = '886D26E1';
+  const standing = p => cleared[11].includes(p?.key);
+  const knownMerm = p => p?.key === proneMerm || p?.key === seatedMerm || standing(p);
+  function mermSignal(slots = locate(11,board())) {
+    if (!slots.every(knownMerm)) return say('请核对鱼人','Check Merms');
+    return say('已站直 ','Upright ') + slots.filter(standing).length + ' / ' + slots.length;
   }
   const furPile = 'E17848BF';
   const rescuedCalf = 'BE779703';
@@ -216,12 +231,60 @@
     return state.known ? say('器材已收集 ','Collected ') + state.collected + ' / 3' :
       say('请核对器材','Check the gear');
   }
+  // A dropped egg can be reinserted after every other sprite on the map.
+  // Nests are fixed, but a loose egg can be anywhere, including over another object.
+  const emptyNest = p => p?.key === '8583FA9A';
+  const fullNest = p => cleared[3].includes(p?.key);
+  function eggState(items = board()) {
+    const nests = locate(3,items.filter(p => emptyNest(p) || fullNest(p)));
+    const loose = items.filter(p => p.key === 'B95A3769');
+    const empty = nests.filter(emptyNest).length;
+    const held = empty === loose.length + 1;
+    const known = nests.every(Boolean) && (empty === loose.length || held);
+    return {nests, loose, empty, held, known};
+  }
+  function eggSignal() {
+    const state = eggState();
+    if (!state.known) return say('请核对鸟巢','Check nests');
+    return (state.held ? say('手上有蛋 · ','Holding egg · ') : say('已归巢 ','Nested ')) +
+      (state.nests.length - state.empty) + ' / ' + state.nests.length;
+  }
+  // Match each house to its own pair of closed/open images. The two candy
+  // cane houses share artwork, so positions still matter. Aim at the panel,
+  // then the doorknob if the first three knocks did not open the door.
+  const doors = [
+    {closed:'47D8181A', open:'5BA8861A', panel:[0.31,0.76], knob:[0.345,0.80]},
+    {closed:'126B0595', open:'91D71017', panel:[0.36,0.76], knob:[0.39,0.79]},
+    {closed:'47D8181A', open:'5BA8861A', panel:[0.31,0.76], knob:[0.345,0.80]},
+    {closed:'1DAADB20', open:'D16C5185', panel:[0.60,0.70], knob:[0.55,0.77]},
+    {closed:'E3F1BFFA', open:'33EC4C79', panel:[0.64,0.76], knob:[0.68,0.79]}
+  ];
+  const doorOpen = (p,i) => p?.key === doors[i].open;
+  const doorKnown = (p,i) => doorOpen(p,i) || p?.key === doors[i].closed;
+  function doorSignal() {
+    const slots = locate(5,board());
+    if (!slots.every(doorKnown)) return say('请核对姜饼屋','Check houses');
+    return say('已开门 ','Doors open ') + slots.filter(doorOpen).length + ' / ' + doors.length;
+  }
+  const isVein = p => ['3B46838A','E9B5E512','BF417195'].includes(p?.key);
+  const mined = p => cleared[6].includes(p?.key);
+  const knownVein = p => isVein(p) || mined(p);
+  const pickaxe = items => items.find(p => p.key === '07F3DD65' && dist(p,94,42)<0.44);
+  function mineSignal(slots = locate(6,board())) {
+    if (!slots.every(knownVein)) return say('请核对金矿','Check veins');
+    return say('已采完 ','Mined ') + slots.filter(mined).length + ' / ' + slots.length;
+  }
   function appearsSolved(day, items) {
+    if (day === 3) return eggState(items).nests.every(fullNest);
+    if (day === 10) {
+      const state = hiveState(items);
+      return state.known && state.counts.every(n => n === 2);
+    }
     if (day === 22) return workout(items).wolfgang;
     if (day === 21) return foundDeer(items);
     const slots = locate(day, items);
     if (!slots.every(Boolean)) return false;
-    if (day === 10) return bees(items, slots).every(n => n === 2);
+    if (day === 5) return slots.every(doorOpen);
     if (day === 15) return slots[4].key === '30639F07';
     if (day === 16) return slots.every(p => p.key === rescuedCalf);
     if (day === 19) return slots.every(seed => hasCrows(seed,items));
@@ -284,7 +347,7 @@
   }
   async function newest() {
     requireThat(panel() && find('#scroll'), '等待地图和卷轴加载。', 'Wait for the map and scroll.');
-    requireThat(!gift(), '请先查看并关闭现有礼盒。', 'Check and close the existing gift first.');
+    requireThat(!gift(), '请等现有礼盒动画结束。', 'Wait for the current gift animation to finish.');
     const openedHere = !showing('openscroll');
     try {
       if (openedHere) {
@@ -332,6 +395,12 @@
     note(lastClue);
   }
   function scanMessage() {
+    if (day === 11 && evidence) return say(
+      '6 只鱼人都已站直。请在 Klei 奖励记录中核对节日潘趣茶几。',
+      'All 6 Merms are upright. Check your Klei history for the Holiday Punch Table.');
+    if (day === 5 && evidence) return say(
+      '5 扇门都已打开。请在 Klei 奖励记录中核对 600 科雷点数。',
+      'All 5 doors are open. Check your Klei history for 600 Klei Points.');
     if (day === 22 && evidence) return say(
       '沃尔夫冈已现身。请在 Klei 奖励记录中核对巨型姜饼猪屋。',
       'Wolfgang is here. Check your Klei history for the Giant Gingerbread Pig House.');
@@ -358,16 +427,39 @@
     if (day < 0) throw new Error(scanMessage());
   }
 
-  // Collect transient pieces between two groups of permanent map features.
-  // Empty nests and mined-out veins remain visible while loose items may disappear.
-  function extras(items, previous, next, fixed) {
-    const indices = d => locate(d,items).filter(Boolean).map(p => items.indexOf(p));
-    const left = Math.max(-1,...indices(previous));
-    const right = Math.min(items.length,...indices(next));
-    if (left < 0 || right === items.length || left >= right) return [];
-    return items.slice(left+1,right).filter(p => !fixed.includes(p) && p.w < 4 && p.h < 4);
+  function mapReady() {
+    return panel() && getComputedStyle(panel()).pointerEvents !== 'none' &&
+      getComputedStyle(document.body).pointerEvents !== 'none';
   }
-  function engine(n) {
+
+  async function waitForGiftEnd(quietMs) {
+    // The reward tab hides itself. The gift sprite on the table can stay
+    // visible, and may appear a little before the tab starts animating.
+    let since;
+    const ready = await waitFor(() => {
+      if (gift() || !mapReady() || !showing('scroll')) {
+        since = undefined;
+        return false;
+      }
+      since ??= performance.now();
+      return performance.now() - since >= quietMs;
+    },15000);
+    requireThat(ready, gift() ? '现有礼盒动画未结束，已暂停。' : '礼盒出现后地图未恢复，已暂停。',
+      gift() ? 'Gift animation did not finish. Paused.' : 'Map still loading after the reward. Paused.');
+  }
+
+  async function scanAfterGift(n) {
+    status(title(n) + say(' 已通过，等待下一卷…',' complete. Waiting for the next scroll…'));
+    // Only reread the riddle while the previous one is still displayed.
+    // Never replay the puzzle that just awarded a gift.
+    for (const quietMs of [1000,1500,2500]) {
+      await waitForGiftEnd(quietMs);
+      await scan();
+      if (day !== n) return;
+    }
+  }
+
+  function engine(n, retryHounds) {
     const initialGift = tableGift();
     const initial = board();
     const initialKeys = new Set(initial.map(p => p.key));
@@ -396,73 +488,242 @@
         await visit(i);
       }
     }
-    async function knock(i) {
-      // Mirror pairs of doors are offset from the roof ridge.
-      const offset = [0.32,0.44,0.32,0.57,0.64][i];
-      for (let j = 0; j < 3 && !newGift() && get(i); j++)
-        await hit(get(i),label(i),offset,0.81,410);
+    async function gingerbread() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || locate(5,board()).every(doorKnown),3000),
+        '未能核对全部 5 间姜饼屋，请等地图加载后再检测。','Could not verify all 5 houses. Wait for the map and scan again.');
+      for (let i = 0; i < doors.length; i++) {
+        const {panel:front, knob} = doors[i];
+        attempts: for (const [x,y] of [front,knob]) {
+          for (let j = 0; j < 3; j++) {
+            await waitForMap();
+            if (newGift()) return;
+            const slots = locate(5,board());
+            if (!slots.every(doorKnown)) return; // A new scroll can replace the scene.
+            const house = slots[i];
+            if (doorOpen(house,i)) break attempts;
+            await hit(house,label(i),x,y,500);
+          }
+          // Give a delayed door animation time to finish before retrying.
+          if (await waitFor(() => newGift() || doorOpen(get(i),i),1800)) break;
+          // A newer scroll can replace the entire scene after the last knock.
+          if (!get(i)) return;
+        }
+        ui('signal').textContent = doorSignal();
+      }
+      if (newGift()) return;
+      const slots = locate(5,board());
+      if (!slots.every(doorKnown)) return; // run() will verify the newest scroll
+      const remaining = slots.findIndex((p,i) => !doorOpen(p,i));
+      if (remaining !== -1) {
+        const where = remaining === 3 ? say('最左侧的窄屋','The narrow house on the far left') :
+          say('第 ' + (remaining+1) + ' 间姜饼屋','House ' + (remaining+1));
+        throw new Error(where + say('还没确认开门，请重新检测后补敲。',' has not opened. Scan again to retry.'));
+      }
     }
     async function eggs() {
-      const loose = () => {
-        const all = board();
-        const outside = extras(all,2,4,locate(3,all));
-        requireThat(outside.length <= 7 && new Set(outside.map(p => p.key)).size <= 1,
-          '鸟蛋位置不明确，已暂停。','Ambiguous egg locations. Paused.');
-        return outside;
+      const settled = async () => {
+        await waitForMap();
+        let state;
+        requireThat(await waitFor(() => newGift() || (state = eggState()).known,3000),
+          '鸟蛋和鸟巢数量不符，请等地图加载后再检测。','Eggs and nests do not match. Wait for the map and scan again.');
+        return state;
       };
-      const unfilled = () => locate(3,board()).filter(p => p && !cleared[3].includes(p.key));
-      await loop(7,async i => {
-        const nest = unfilled()[0];
-        const eggs = loose();
-        if (!nest) return;
-        if (unfilled().length === eggs.length && eggs.length) {
-          await hit(eggs[0],say('拾起高鸟蛋','Pick up egg'));
-        } else {
-          requireThat(unfilled().length === eggs.length + 1,
-            '找不到对应的高鸟蛋，请手动放下一枚后重试。','Check for a held egg and place it before retrying.');
+      for (let i = 0; i < fixed.length; i++) {
+        let state = await settled();
+        if (!state || newGift() || !state.empty) return;
+        if (!state.held) {
+          const egg = state.loose[0];
+          // The egg beside the west gingerbread house overlaps its lower edge.
+          // Prefer the middle, then another solid part clear of nearby sprites.
+          const others = board().filter(p => p.el !== egg.el);
+          const [fx,fy] = [[0.5,0.53],[0.5,0.76],[0.5,0.28],[0.3,0.5],[0.7,0.5]].find(([dx,dy]) => {
+            const x = egg.x + dx*egg.w, y = egg.y + dy*egg.h;
+            return !others.some(p => x >= p.x && x <= p.x+p.w && y >= p.y && y <= p.y+p.h);
+          }) || [0.5,0.53];
+          await hit(egg,say('拾起高鸟蛋','Pick up egg'),fx,fy);
+          requireThat(await waitFor(() => {
+            if (newGift()) return true;
+            const now = eggState();
+            return now.known && now.held && now.empty === state.empty &&
+              !now.loose.some(p => dist(p,egg.x,egg.y) < 0.05);
+          },4000),'未确认拿到鸟蛋，已暂停。请检查地图后重试。','Egg pickup not confirmed. Check the map and try again.');
+          state = await settled();
         }
-        if (!newGift()) {
-          const count = unfilled().length;
-          await hit(unfilled()[0],label(i),0.5,0.55,550);
-          requireThat(await waitFor(() => newGift() || unfilled().length < count,1400),
-            '鸟巢状态未变化。','The nest did not change.');
-        }
-      });
+        if (!state || newGift()) return;
+        const index = state.nests.findIndex(emptyNest);
+        requireThat(state.held && index !== -1,
+          '鸟蛋位置发生变化，请重新检测。','Egg position changed. Scan again.');
+        await hit(state.nests[index],label(fixed.length - state.empty),0.5,0.55,450);
+        // The next puzzle can replace the board before the final nest repaints.
+        // After the last placement, let run() verify a gift or a newer scroll.
+        if (state.empty === 1) return;
+        requireThat(await waitFor(() => newGift() || fullNest(eggState().nests[index]),4000),
+          '鸟巢状态未变化，请重新检测后继续。','Nest unchanged. Scan again to resume.');
+        ui('signal').textContent = eggSignal();
+      }
     }
     async function mine() {
-      let remaining = 0;
-      async function equip() {
-        const all = board();
-        const candidates = extras(all,5,7,locate(6,all));
-        const east = candidates.filter(p => p.x > 65);
-        const pick = east.length === 1 ? east[0] : candidates.length === 1 ? candidates[0] : null;
-        requireThat(pick,'无法唯一定位镐子，请检查地图右侧。','Cannot identify the pickaxe. Check the east side.');
-        await hit(pick,say('拿取镐子','Collect pickaxe'),0.5,0.5,460);
-        remaining = 15;
-      }
-      await loop(fixed.length,async i => {
-        for (let k=0; k<11 && !done(i) && !newGift(); k++) {
-          if (!remaining) await equip();
-          if (done(i) || newGift()) break;
-          await hit(get(i),label(i),0.5,0.6,310);
-          remaining--;
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || locate(6,board()).every(knownVein),3000),
+        '未能核对全部 12 处金矿，请等地图加载后再检测。','Could not verify all 12 veins. Wait for the map and scan again.');
+      for (let i = 0; i < fixed.length; i++) {
+        let strikes = 0, pickups = 0;
+        while (true) {
+          await waitForMap();
+          if (newGift()) return;
+          const items = board();
+          const slots = locate(6,items);
+          const vein = slots[i];
+          // The last strike can advance the scroll before the vein repaints.
+          if (strikes && !slots.some(knownVein)) return;
+          requireThat(knownVein(vein),'金矿位置发生变化，请重新检测。','Vein changed. Scan again.');
+          if (mined(vein)) {
+            ui('signal').textContent = mineSignal(slots);
+            break;
+          }
+          // A held pick is absent from the map. Clicks do not measure durability.
+          const pick = pickaxe(items);
+          if (pick) {
+            requireThat(pickups < 2,'镐子反复出现，请核对矿石后再检测。','Pickaxe keeps reappearing. Check the vein and scan again.');
+            pickups++;
+            await hit(pick,say('拿取镐子','Collect pickaxe'),0.5,0.5,460);
+            requireThat(await waitFor(() => newGift() || !pickaxe(board()),3000),
+              '未确认拿到镐子，请重新检测。','Pickaxe pickup failed. Scan again.');
+            strikes = 0;
+            continue;
+          }
+          if (strikes >= 11) {
+            requireThat(await waitFor(() => newGift() || mined(get(i)) || pickaxe(board()),2400),
+              '矿石没有继续变化，请核对右侧的镐子后重新检测。','Vein unchanged. Check the pickaxe on the right and scan again.');
+            continue;
+          }
+          // Separate the two overlapping veins at (75.5,61) and (74,62).
+          await hit(vein,label(i),i === 7 ? 0.64 : i === 8 ? 0.36 : 0.5,0.6,360);
+          strikes++;
         }
-        requireThat(newGift() || done(i),'矿石没有继续变化，请核对镐子。','Vein unchanged. Check the pickaxe.');
-      });
+      }
     }
-    async function balance(i) {
-      function count() {
-        const all = board();
-        return bees(all,locate(10,all))[i];
+    async function balanceHives() {
+      const attempts = fixed.map(() => 0);
+      const unchanged = fixed.map(() => 0);
+      // A hive can show the same count again or jump from three bees to one.
+      // Wait for a stable count before deciding which hive still needs a tap.
+      async function settled(index, before) {
+        await waitForMap();
+        let state, last, since;
+        requireThat(await waitFor(() => {
+          if (newGift()) return true;
+          state = hiveState();
+          if (index !== undefined && !state.hives.some(Boolean)) return true;
+          if (!state.known) { last = null; return false; }
+          const signature = state.counts.join(',');
+          if (signature !== last) {
+            last = signature;
+            since = performance.now();
+          }
+          const same = index !== undefined && state.counts[index] === before;
+          return performance.now() - since >= (same ? 2000 : 500);
+        },4500),'未能核对全部 5 个大蜂窝，请等地图加载后再检测。','Could not verify all 5 large hives. Wait for the map and scan again.');
+        return state;
       }
-      for (let k = 0; k < 12 && !newGift() && get(i); k++) {
-        const before = count();
-        if (before === 2) return;
-        await hit(get(i),label(i),0.5,0.55,480);
-        requireThat(await waitFor(() => newGift() || count() !== before,1250),
-          '蜜蜂数量未变，请检查蜂窝。','Bee count unchanged. Check the hive.');
+      let state = await settled();
+      while (!newGift() && state?.known) {
+        ui('signal').textContent = hiveSignal(state);
+        const i = state.counts.findIndex(count => count !== 2);
+        if (i < 0) return;
+        requireThat(unchanged[i] < 4 && attempts[i] < 12,
+          '第 ' + (i+1) + ' 个蜂窝仍有 ' + state.counts[i] + ' 只蜜蜂，已暂停。请重新检测。',
+          'Hive ' + (i+1) + ' still has ' + state.counts[i] + ' bees. Scan again to retry.');
+        const x = [0.5,0.4,0.57][unchanged[i] % 3];
+        const before = state.counts[i];
+        attempts[i]++;
+        await hit(state.hives[i],label(i),x,0.7,600);
+        state = await settled(i,before);
+        unchanged[i] = state?.counts[i] === before ? unchanged[i]+1 : 0;
       }
-      requireThat(newGift() || !get(i) || count() === 2,'蜂窝尚未平衡。','Hive still unbalanced.');
+    }
+    async function standMerms() {
+      const attempts = fixed.map(() => 0);
+      const misses = fixed.map(() => 0);
+      let rechecks = 0;
+      async function readPoses(index, before) {
+        let slots, signature, since;
+        const ready = await waitFor(() => {
+          if (newGift()) return true;
+          slots = locate(11,board());
+          if (!mapReady() || !slots.every(knownMerm)) {
+            signature = null;
+            return false;
+          }
+          const next = slots.map(p => p.key).join(',');
+          if (signature !== next) {
+            signature = next;
+            since = performance.now();
+          }
+          // An incomplete frame is neither a missed tap nor a new pose.
+          const same = before && slots[index].key === before;
+          return performance.now() - since >= (same ? 3000 : 400);
+        },10000);
+        if (newGift()) return;
+        if (!ready) {
+          await waitForMap();
+          if (newGift()) return;
+          const missing = slots.flatMap((p,i) => p ? [] : [i+1]).join(', ');
+          if (missing) {
+            const items = board();
+            const details = slots.flatMap((p,i) => {
+              if (p) return [];
+              const keys = items.filter(a => dist(a,...landmarks[11][i]) < 0.44).map(a => a.key);
+              return [('#' + (i+1) + ' ' + (keys.join('/') || '–'))];
+            });
+            note(say('未识别的鱼人位置 ','Unrecognized Merm positions ') + details.join(', '));
+          }
+          // Repeat the user's scroll check without resetting the tap limits.
+          if (rechecks < 2) {
+            rechecks++;
+            status(say('正在重新核对鱼人和卷轴 ','Rechecking Merms and scroll ') + rechecks + '/2');
+            const {text} = await newest();
+            if (newGift() || identify(text) !== 11) return;
+            return readPoses(index,before);
+          }
+          throw new Error(say('未能核对全部 6 只鱼人。','Could not verify all 6 Merms.') +
+            (missing ? say('请检查位置 ',' Check positions ') + missing : say('地图仍在刷新。',' Map is still refreshing.')));
+        }
+        return slots;
+      }
+      let slots = await readPoses();
+      while (slots && !newGift()) {
+        ui('signal').textContent = mermSignal(slots);
+        const i = slots.findIndex(p => !standing(p));
+        if (i < 0) return;
+        requireThat(misses[i] < 3 && attempts[i] < 6,
+          '第 ' + (i+1) + ' 只鱼人仍未站直，已暂停。请核对姿势后重新检测。',
+          'Merm ' + (i+1) + ' is still down. Check its pose and scan again.');
+        const merm = slots[i];
+        // The prone sprite is low in its frame. A second tap sent before
+        // the new pose appears can be ignored or cycle past standing.
+        const x = [0.5,0.43,0.57][misses[i]];
+        attempts[i]++;
+        await hit(merm,label(i),x,merm.key === proneMerm ? 0.76 : 0.65,500);
+        slots = await readPoses(i,merm.key);
+        misses[i] = slots?.[i].key === merm.key ? misses[i]+1 : 0;
+      }
+    }
+    async function sleepingHounds() {
+      // Aim low on the body. Keep clear of the tree and awake hound on
+      // the right of slots 1 and 4, and the rock on the left of slot 5.
+      const xs = [0.38,0.46,0.46,0.38,0.57,0.46];
+      for (let i = 0; i < fixed.length; i++) {
+        let slots;
+        const ready = await waitFor(() => newGift() ||
+          (mapReady() && (slots = locate(12,board())).every(Boolean)),10000);
+        if (newGift()) return;
+        if (!ready && i && slots && !slots.some(Boolean)) return;
+        requireThat(ready,'未能核对全部 6 只睡着的猎犬，已暂停。','Could not verify all 6 sleeping hounds. Paused.');
+        await hit(slots[i],label(i),xs[i],retryHounds ? 0.78 : 0.7,retryHounds ? 1200 : 800);
+        await waitForMap();
+      }
     }
     async function wake() {
       const machine = get(3);
@@ -522,9 +783,7 @@
       });
     }
     async function waitForMap() {
-      const ready = () => newGift() || (panel() && getComputedStyle(panel()).pointerEvents !== 'none' &&
-        getComputedStyle(document.body).pointerEvents !== 'none');
-      requireThat(await waitFor(ready,10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
+      requireThat(await waitFor(() => newGift() || mapReady(),10000),'地图响应超时，已暂停。','Map response timed out. Paused.');
     }
     async function collectGear() {
       await loop(trainingGear.length, async i => {
@@ -598,7 +857,7 @@
       });
     }
     return async () => {
-      requireThat(fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat(n === 11 || n === 12 || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -609,7 +868,11 @@
         await waitForMap();
       }
       else if (n === 3) await eggs();
+      else if (n === 5) await gingerbread();
       else if (n === 6) await mine();
+      else if (n === 10) await balanceHives();
+      else if (n === 11) await standMerms();
+      else if (n === 12) await sleepingHounds();
       else if (n === 15) await wake();
       else if (n === 16) await rescueCalves();
       else if (n === 17) await treeguards();
@@ -620,12 +883,9 @@
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
-          if (n === 5) return knock(i);
-          if (n === 10) return balance(i);
-          const times = n === 1 ? 12 : n === 11 ? 6 : 1;
+          const times = n === 1 ? 12 : 1;
           for (let k=0; k<times && !newGift() && !done(i); k++) {
             const p = get(i);
-            if (n === 12 && p.key !== '92F59F5D') break;
             await hit(p,label(i),0.5,n === 9 ? 0.65 : 0.52);
           }
         });
@@ -647,6 +907,10 @@
     task = new AbortController();
     draw();
     try {
+      if (mode === 'all' && gift()) {
+        status(say('等待现有礼盒动画结束…','Waiting for the current gift animation…'));
+        await waitForGiftEnd(1000);
+      }
       status(say('正在读取最新卷轴…','Reading newest scroll…'));
       await scan();
       check();
@@ -654,6 +918,7 @@
         status(scanMessage());
         return;
       }
+      let retryHounds = false;
       while (true) {
         check();
         if (day <= passed || evidence) {
@@ -666,23 +931,29 @@
         }
         const n = day;
         note(title(n));
-        const awarded = await engine(n)();
+        const awarded = await engine(n,retryHounds)();
         check();
         if (awarded) {
           rewardSeen = true;
           passed = n;
           draw();
           note(title(n) + say(' · 新礼盒',' · New gift'));
-          if (gift() || mode === 'one') {
+          if (mode === 'one') {
             status(say('新礼盒已出现。请查看礼盒并核对到账记录。','New gift appeared. Check your Klei history.'));
             break;
           }
-          await sleep(1000);
-        }
-        await scan();
+          await scanAfterGift(n);
+        } else await scan();
         if (day === n) {
+          // Sleeping hounds look identical before and after selection.
+          // Only a fresh read of the same riddle permits one slower pass.
+          if (n === 12 && !awarded && !retryHounds && !tableGift()) {
+            retryHounds = true;
+            note(say('仍是第 12 关，放慢速度再试一次。','Still on day 12. Retrying once more slowly.'));
+            continue;
+          }
           status(awarded ? say('已看到新礼盒，暂无下一条卷轴。','New gift. No further scroll yet.') :
-            [20,21,22].includes(n) && evidence ? scanMessage() :
+            [5,11,20,21,22].includes(n) && evidence ? scanMessage() :
             n === 16 && evidence ? say('3 只小牛已出现，未看到新礼盒，请核对奖励记录。','All 3 calves are visible. No new gift observed. Check Klei history.') :
             say('没有观察到新礼盒或下一卷。请核对地图和奖励记录。','No new gift or scroll. Check map and rewards.'));
           break;
@@ -844,13 +1115,13 @@
   const log = [];
   function note(message) {
     log.unshift(message);
-    log.length = Math.min(log.length,20);
+    log.length = Math.min(log.length,60);
     ui('log').textContent = log.join('\n');
   }
   function draw() {
     const folded = box.classList.contains('small');
     // Visual completion is separate from account delivery.
-    const mapDone = [20,21,22].includes(day) && evidence && passed < day;
+    const mapDone = [5,20,21,22].includes(day) && evidence && passed < day;
     const progress = mapDone ? day : passed;
     const labels = {
       handle: say('寻宝盛宴','Finder’s Feast'), language:say('EN','中文'),
@@ -864,7 +1135,8 @@
       guide: day < 0 ? lastClue : day > 0 ? instructions[day][chinese ? 0 : 1] : '',
       progress:(mapDone ? say('地图完成 ','Map solved ') : say('已确认通过 ','Confirmed ')) + progress + ' / ' + supported,
       signal: day === 16 ? calfProgress() : rewardSeen && passed === day ? say('已见新礼盒','Gift seen') :
-        day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
+        day === 3 ? eggSignal() : day === 5 ? doorSignal() : day === 6 ? mineSignal() :
+        day === 10 ? hiveSignal() : day === 11 ? mermSignal() : day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };

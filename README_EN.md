@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.8.0 · 22 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.8.7 · 22 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,32 +36,32 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–22** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Icons are original illustrations. Verify delivery in [Klei history](https://accounts.klei.com/account/transactions).
+**Days 1–22** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
-| [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.webp" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
-| [**21**](https://timepandaeric.github.io/dst-finders-feast/en/#day-21) · **Find Deerclops**<br>Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right. | <img width="54" src="docs/rewards/sign.webp" alt="Festive Mini Sign"> | **Festive Mini Sign**<br>Mini Sign |
-| [**20**](https://timepandaeric.github.io/dst-finders-feast/en/#day-20) · **Sandcastles**<br>Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right. | <img width="54" src="docs/rewards/spools.webp" alt="675 Spools"> | **675 Spools** |
-| [**19**](https://timepandaeric.github.io/dst-finders-feast/en/#day-19) · **Attract crows**<br>Tap the seeds on the right, lower right and lower left until crows land beside each pile. | <img width="54" src="docs/rewards/icebox.webp" alt="Frosted Ice Box"> | **Frosted Ice Box**<br>Ice Box |
-| [**18**](https://timepandaeric.github.io/dst-finders-feast/en/#day-18) · **Marsh bubbles**<br>Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air. | <img width="54" src="docs/rewards/shovel.webp" alt="Pepperminted Shovel"> | **Pepperminted Shovel**<br>Regal Shovel |
-| [**17**](https://timepandaeric.github.io/dst-finders-feast/en/#day-17) · **Treeguards**<br>Tap the 3 Treeguards at the top right, middle left and bottom right. | <img width="54" src="docs/rewards/pitchfork.webp" alt="Pepperminted Pitchfork"> | **Pepperminted Pitchfork**<br>Snazzy Pitchfork |
-| [**16**](https://timepandaeric.github.io/dst-finders-feast/en/#day-16) · **Rescue the calves**<br>Tap the two fur piles on the right and one in the lower left until the calves appear. | <img width="54" src="docs/rewards/pickaxe.webp" alt="Pepperminted Pickaxe"> | **Pepperminted Pickaxe**<br>Opulent Pickaxe |
-| [**15**](https://timepandaeric.github.io/dst-finders-feast/en/#day-15) · **Wake Bearger**<br>Collect 3 items, then use the Science Machine. | <img width="54" src="docs/rewards/points.webp" alt="600 Klei Points"> | **600 Klei Points** |
-| [**14**](https://timepandaeric.github.io/dst-finders-feast/en/#day-14) · **Mushrooms**<br>Gather 12 clusters, including the overlapping ones. | <img width="54" src="docs/rewards/axe.webp" alt="Pepperminted Axe"> | **Pepperminted Axe**<br>Luxury Axe |
-| [**13**](https://timepandaeric.github.io/dst-finders-feast/en/#day-13) · **Campfires**<br>Light all 8 campfires. | <img width="54" src="docs/rewards/hoe.webp" alt="Pepperminted Garden Hoe"> | **Pepperminted Garden Hoe**<br>Splendid Garden Hoe |
-| [**12**](https://timepandaeric.github.io/dst-finders-feast/en/#day-12) · **Hounds**<br>Select only the 6 sleeping hounds. | <img width="54" src="docs/rewards/fireplace.webp" alt="Festive Fireplace"> | **Festive Fireplace**<br>Fire Pit |
-| [**11**](https://timepandaeric.github.io/dst-finders-feast/en/#day-11) · **Merms**<br>Get all 6 Merms standing upright. | <img width="54" src="docs/rewards/table.webp" alt="Holiday Punch Table"> | **Holiday Punch Table**<br>End Table / Stagehand |
-| [**10**](https://timepandaeric.github.io/dst-finders-feast/en/#day-10) · **Beehives**<br>Leave 2 bees beside each of the 5 large hives. | <img width="54" src="docs/rewards/spools.webp" alt="675 Spools"> | **675 Spools** |
-| [**09**](https://timepandaeric.github.io/dst-finders-feast/en/#day-9) · **Pig houses**<br>Light all 7 pig houses near the Pig King. | <img width="54" src="docs/rewards/gramophone.webp" alt="Gingerbread Gramophone"> | **Gingerbread Gramophone**<br>Gramophone |
-| [**08**](https://timepandaeric.github.io/dst-finders-feast/en/#day-8) · **Snowball buckets**<br>Find all 9 snowball buckets. | <img width="54" src="docs/rewards/hat.webp" alt="Festive Fluff Cat Cap"> | **Festive Fluff Cat Cap**<br>Cat Cap |
-| [**07**](https://timepandaeric.github.io/dst-finders-feast/en/#day-7) · **Spider in a log**<br>Search fallen logs until the spider appears. | <img width="54" src="docs/rewards/desk.webp" alt="Gift-Mapping Station"> | **Gift-Mapping Station**<br>Cartographer’s Desk |
-| [**06**](https://timepandaeric.github.io/dst-finders-feast/en/#day-6) · **Gold veins**<br>Mine 12 veins. Replace the pickaxe as needed. | <img width="54" src="docs/rewards/campfire.webp" alt="Candy Cane Campfire"> | **Candy Cane Campfire**<br>Campfire |
-| [**05**](https://timepandaeric.github.io/dst-finders-feast/en/#day-5) · **Gingerbread doors**<br>Knock three times on each of the 5 doors. | <img width="54" src="docs/rewards/points.webp" alt="600 Klei Points"> | **600 Klei Points** |
-| [**04**](https://timepandaeric.github.io/dst-finders-feast/en/#day-4) · **Rabbit holes**<br>Send 9 rabbits back into their holes. | <img width="54" src="docs/rewards/brush.webp" alt="Festive Brush"> | **Festive Brush**<br>Brush |
-| [**03**](https://timepandaeric.github.io/dst-finders-feast/en/#day-3) · **Tallbird eggs**<br>Return 7 eggs to empty nests, one at a time. | <img width="54" src="docs/rewards/boomerang.webp" alt="Missiletoe"> | **Missiletoe**<br>Boomerang |
-| [**02**](https://timepandaeric.github.io/dst-finders-feast/en/#day-2) · **Berry bushes**<br>Pick all 16 berry bushes across the map. | <img width="54" src="docs/rewards/backpack.webp" alt="Yule Lug"> | **Yule Lug**<br>Backpack |
-| [**01**](https://timepandaeric.github.io/dst-finders-feast/en/#day-1) · **Beach crates**<br>Break all 11 crates on the beach. | <img width="54" src="docs/rewards/armor.webp" alt="Gift-Wrapped Wood Armor"> | **Gift-Wrapped Wood Armor**<br>Log Suit |
+| [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.png" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
+| [**21**](https://timepandaeric.github.io/dst-finders-feast/en/#day-21) · **Find Deerclops**<br>Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right. | <img width="54" src="docs/rewards/sign.png" alt="Festive Mini Sign"> | **Festive Mini Sign**<br>Mini Sign |
+| [**20**](https://timepandaeric.github.io/dst-finders-feast/en/#day-20) · **Sandcastles**<br>Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right. | <img width="54" src="docs/rewards/spools.png" alt="675 Spools"> | **675 Spools** |
+| [**19**](https://timepandaeric.github.io/dst-finders-feast/en/#day-19) · **Attract crows**<br>Tap the seeds on the right, lower right and lower left until crows land beside each pile. | <img width="54" src="docs/rewards/icebox.png" alt="Frosted Ice Box"> | **Frosted Ice Box**<br>Ice Box |
+| [**18**](https://timepandaeric.github.io/dst-finders-feast/en/#day-18) · **Marsh bubbles**<br>Tap 8 bubble clusters in the upper marsh and 1 in the lower-right pond to bring the Merms up for air. | <img width="54" src="docs/rewards/shovel.png" alt="Pepperminted Shovel"> | **Pepperminted Shovel**<br>Regal Shovel |
+| [**17**](https://timepandaeric.github.io/dst-finders-feast/en/#day-17) · **Treeguards**<br>Tap the 3 Treeguards at the top right, middle left and bottom right. | <img width="54" src="docs/rewards/pitchfork.png" alt="Pepperminted Pitchfork"> | **Pepperminted Pitchfork**<br>Snazzy Pitchfork |
+| [**16**](https://timepandaeric.github.io/dst-finders-feast/en/#day-16) · **Rescue the calves**<br>Tap the two fur piles on the right and one in the lower left until the calves appear. | <img width="54" src="docs/rewards/pickaxe.png" alt="Pepperminted Pickaxe"> | **Pepperminted Pickaxe**<br>Opulent Pickaxe |
+| [**15**](https://timepandaeric.github.io/dst-finders-feast/en/#day-15) · **Wake Bearger**<br>Collect 3 items, then use the Science Machine. | <img width="54" src="docs/rewards/points.png" alt="600 Klei Points"> | **600 Klei Points** |
+| [**14**](https://timepandaeric.github.io/dst-finders-feast/en/#day-14) · **Mushrooms**<br>Gather 12 clusters, including the overlapping ones. | <img width="54" src="docs/rewards/axe.png" alt="Pepperminted Axe"> | **Pepperminted Axe**<br>Luxury Axe |
+| [**13**](https://timepandaeric.github.io/dst-finders-feast/en/#day-13) · **Campfires**<br>Light all 8 campfires. | <img width="54" src="docs/rewards/hoe.png" alt="Pepperminted Garden Hoe"> | **Pepperminted Garden Hoe**<br>Splendid Garden Hoe |
+| [**12**](https://timepandaeric.github.io/dst-finders-feast/en/#day-12) · **Hounds**<br>Select only the 6 sleeping hounds. | <img width="54" src="docs/rewards/fireplace.png" alt="Festive Fireplace"> | **Festive Fireplace**<br>Fire Pit |
+| [**11**](https://timepandaeric.github.io/dst-finders-feast/en/#day-11) · **Merms**<br>Get all 6 Merms standing upright. | <img width="54" src="docs/rewards/table.png" alt="Holiday Punch Table"> | **Holiday Punch Table**<br>End Table / Stagehand |
+| [**10**](https://timepandaeric.github.io/dst-finders-feast/en/#day-10) · **Beehives**<br>Leave 2 bees beside each of the 5 large hives. | <img width="54" src="docs/rewards/spools.png" alt="675 Spools"> | **675 Spools** |
+| [**09**](https://timepandaeric.github.io/dst-finders-feast/en/#day-9) · **Pig houses**<br>Light all 7 pig houses near the Pig King. | <img width="54" src="docs/rewards/gramophone.png" alt="Gingerbread Gramophone"> | **Gingerbread Gramophone**<br>Gramophone |
+| [**08**](https://timepandaeric.github.io/dst-finders-feast/en/#day-8) · **Snowball buckets**<br>Find all 9 snowball buckets. | <img width="54" src="docs/rewards/hat.png" alt="Festive Fluff Cat Cap"> | **Festive Fluff Cat Cap**<br>Cat Cap |
+| [**07**](https://timepandaeric.github.io/dst-finders-feast/en/#day-7) · **Spider in a log**<br>Search fallen logs until the spider appears. | <img width="54" src="docs/rewards/desk.png" alt="Gift-Mapping Station"> | **Gift-Mapping Station**<br>Cartographer’s Desk |
+| [**06**](https://timepandaeric.github.io/dst-finders-feast/en/#day-6) · **Gold veins**<br>Mine 12 veins. Replace the pickaxe as needed. | <img width="54" src="docs/rewards/campfire.png" alt="Candy Cane Campfire"> | **Candy Cane Campfire**<br>Campfire |
+| [**05**](https://timepandaeric.github.io/dst-finders-feast/en/#day-5) · **Gingerbread doors**<br>Knock three times on each closed door in the upper left. Include the narrow house on the far left. | <img width="54" src="docs/rewards/points.png" alt="600 Klei Points"> | **600 Klei Points** |
+| [**04**](https://timepandaeric.github.io/dst-finders-feast/en/#day-4) · **Rabbit holes**<br>Send 9 rabbits back into their holes. | <img width="54" src="docs/rewards/brush.png" alt="Festive Brush"> | **Festive Brush**<br>Brush |
+| [**03**](https://timepandaeric.github.io/dst-finders-feast/en/#day-3) · **Tallbird eggs**<br>Return 7 eggs to empty nests, one at a time. | <img width="54" src="docs/rewards/boomerang.png" alt="Missiletoe"> | **Missiletoe**<br>Boomerang |
+| [**02**](https://timepandaeric.github.io/dst-finders-feast/en/#day-2) · **Berry bushes**<br>Pick all 16 berry bushes across the map. | <img width="54" src="docs/rewards/backpack.png" alt="Yule Lug"> | **Yule Lug**<br>Backpack |
+| [**01**](https://timepandaeric.github.io/dst-finders-feast/en/#day-1) · **Beach crates**<br>Break all 11 crates on the beach. | <img width="54" src="docs/rewards/armor.png" alt="Gift-Wrapped Wood Armor"> | **Gift-Wrapped Wood Armor**<br>Log Suit |
 
 ## 📜 Riddles and walkthroughs
 
@@ -321,7 +321,7 @@ Enable both Tampermonkey and the script, allow the extension on the event site a
 <details>
 <summary><strong>Why did Continue pause?</strong></summary>
 
-The helper pauses on gifts, unknown scrolls or missing map feedback. Close the gift, wait for the map and select Scan. New riddles need new script rules.
+Continue waits for the gift animation to finish and the map to respond, then reads the next scroll. It pauses if the previous riddle persists after several checks, the new riddle is unknown or the map stops responding. See Riddle and activity for details.
 
 </details>
 
@@ -349,7 +349,7 @@ Enable automatic updates in Tampermonkey. The helper also checks on page load an
 <details>
 <summary><strong>What if the scan does not match the map?</strong></summary>
 
-Local simulations cover all supported puzzles. We checked map changes and Klei rewards for days 20 and 21 on the live site. Live coverage varies for earlier days. Days 3 and 6 depend on temporary layers, days 5 and 12 can be ambiguous on a still map, and day 15 depends on the crafted item. Try a manual step and scan again if needed.
+Local simulations cover all supported puzzles. We checked map changes and Klei rewards for days 20 and 21 on the live site. Live coverage varies for earlier days. Day 3 scans the whole map for loose eggs. Day 5 checks each door. Day 6 skips mined veins and picks up the tool when it reappears. Day 12 can be ambiguous on a still map, and day 15 depends on the crafted item. Try a manual step and scan again if needed.
 
 </details>
 
@@ -362,14 +362,28 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.8.7** — Fixed Continue stopping at the first gift. It now waits for the animation to finish and the map to respond, then reads the next scroll. It checks twice more if the old riddle is still showing. Solve still stops after one puzzle.
+
+**1.8.6** — Day 11 waits for all six Merm poses to settle, rechecks the scroll if any are missing and lists unresolved positions. Day 12 targets sleeping hounds clear of nearby trees and awake hounds. It waits for the map between taps and retries once at a slower pace only if the same riddle is still active.
+
+**1.8.5** — Fixed repeated taps while Merms were getting up on day 11. The helper aims according to each pose and waits for it to change. The panel shows how many Merms are upright.
+
+<details>
+<summary><strong>Older versions</strong></summary>
+
+**1.8.4** — Fixed a day 10 stop when the bee count stayed the same after a tap. The panel shows all five counts. The helper waits for them to settle and skips hives with two bees.
+
+**1.8.3** — Fixed a day 6 stop when the pickaxe was already in hand. The helper skips mined veins, picks up the tool when it reappears and shows mining progress.
+
+**1.8.2** — Fixed missed knocks on day 5. The panel shows how many doors are open. The helper skips open doors and retries closed ones at a second spot.
+
+**1.8.1** — Fixed a day 3 bug that could skip the last Tallbird egg and tap an empty nest. The helper now searches the whole map, waits for pickup before placing each egg and shows nest progress.
+
 **1.8.0** — Added day 22, Wolfgang’s workout. Solve and Continue skip collected gear, recognize Wolfgang and the new gift, and pause if the map is incomplete or a tap has no effect.
 
 **1.7.0** — Added English and Chinese support for day 21 in Solve and Continue. The helper taps the exposed eye once and skips Deerclops if already found. It also recognizes the green gift, waits longer for slow scrolls and prompts you to scan again after a timeout.
 
 **1.6.1** — Fixed a day 20 stall caused by a third castle design. The helper skips unfamiliar images and continues with known sand piles. After all five castles are visible, it prompts you to verify the reward separately.
-
-<details>
-<summary><strong>Older versions</strong></summary>
 
 **1.6.0** — Added bilingual support for day 20, automatic bucket pickup and a castle counter. When resuming, the helper picks up the bucket and retries once if a pile stays unchanged. It pauses on incomplete maps or failed retries.
 
@@ -400,7 +414,7 @@ Panel position, language and version checks are stored locally. Update checks re
 <details>
 <summary><strong>Development and testing</strong></summary>
 
-Bilingual titles and short solutions come from `chapters` and `instructions`. Verify the reward, add it to [rewards.json](site/rewards.json), put any new artwork in [docs/rewards](docs/rewards/) and prepend release notes in both READMEs. With Node.js 22, run `node site/build.cjs --write` to generate both READMEs and the website. Use `node site/build.cjs --check` to check for drift. On pushes to `main`, GitHub Actions deploys the site, refreshes the guides and creates a release only for a higher script version with no existing tag. Edit release notes and local installation blocks in place. Other README copy lives in [readme.cjs](site/readme.cjs) and [build.cjs](site/build.cjs).
+Bilingual titles and short solutions come from `chapters` and `instructions`. Verify the reward, add it to [rewards.json](site/rewards.json), save the official Klei PNG in [docs/rewards](docs/rewards/), record its URL in [sources.json](docs/rewards/sources.json) and prepend release notes in both READMEs. With Node.js 22, run `node site/build.cjs --write` to generate both READMEs and the website. Use `node site/build.cjs --check` to check for drift. On pushes to `main`, GitHub Actions deploys the site, refreshes the guides and creates a release only for a higher script version with no existing tag. Edit release notes and local installation blocks in place. Other README copy lives in [readme.cjs](site/readme.cjs) and [build.cjs](site/build.cjs).
 
 With Chrome and `playwright-core` installed, run these local tests.
 
@@ -412,6 +426,6 @@ node tests/updates.cjs
 
 </details>
 
-Sources　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) · [DST Wiki (中文)](https://dontstarve.huijiwiki.com/wiki/%E5%AF%BB%E5%AE%9D%E7%9B%9B%E5%AE%B4) · [Keylol](https://keylol.com/t1056982-1-1)
+Sources　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276)
 
 <p align="center">If the guide helped you find a gift, consider starring the project ⭐　·　<a href="https://github.com/timepandaeric/dst-finders-feast/issues">Report an issue</a></p>

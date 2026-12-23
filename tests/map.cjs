@@ -18,7 +18,7 @@ const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 
 function fixture({anchors,hints,zh}) {
   const byId = name => document.getElementById(name);
-  let current, view, held, charges, count, steps;
+  let current, view, held, charges, count, steps, mining;
   const box = byId('openmap');
   const next = byId('arrow-right');
   const back = byId('arrow-left');
@@ -51,9 +51,29 @@ function fixture({anchors,hints,zh}) {
     item([x+1.9,y],'D49076E1','crow');
   }
   // The live board can show different castles for identical starting piles.
+  const shut5=['47D8181A','126B0595','47D8181A','1DAADB20','E3F1BFFA'];
+  const open5=['5BA8861A','91D71017','5BA8861A','D16C5185','33EC4C79'];
   const gear=['4539ECB9','EECE4566','A15F74BA'];
   const picked=['D5D6016F','BB1A085C','3D8B535F'];
   const builtImages=['C55B98EC','F8E73FDF','F8E73FDF','5AF75677','5AF75677'];
+  const veins=['3B46838A','E9B5E512','BF417195'];
+  const mined=['837FCF5C','5DFEFD12','5935285F'];
+  function addPick() {
+    const pick=item([94,42],'07F3DD65','pick');
+    pick.style.width='2.7%';
+    pick.style.height='2.0125%';
+  }
+  function setBees(hive,total) {
+    const [x,y]=anchors[10][hive.index];
+    for (const bee of hive.bees||[]) bee.remove();
+    hive.bees=[[3,1],[-1,2],[1,0]].slice(0,total).map(([dx,dy])=>{
+      const bee=item([x+dx,y+dy],'8F19039C','bee');
+      bee.classList.add('floating-bee');
+      bee.style.width='0.775%';
+      bee.style.height='0.9375%';
+      return bee;
+    });
+  }
   window.results=[]; window.actions=[];
   window.setup=(n,options={})=>{
     current=n; view=options.older ? 1 : n;
@@ -68,7 +88,32 @@ function fixture({anchors,hints,zh}) {
     if (n===3 || n===6) item(anchors[n-1][0],'11111111','decoy');
     anchors[n].forEach((point,i)=>{
       let key='AA0000'+String(i).padStart(2,'0');
-      if (n===12) key='92F59F5D';
+      if (n===3) {
+        if (options.missingNest===i) return;
+        key=options.filled?.includes(i) ? 'D3FE5E17' : '8583FA9A';
+      }
+      if (n===5) {
+        if (options.missingDoor===i) return;
+        const open=options.opened?.includes(i);
+        if (open) count++;
+        key=options.unknownDoor===i ? 'DEADBEEF' : open ? open5[i] : shut5[i];
+      }
+      if (n===6) {
+        if (options.missingVein===i) return;
+        const type=[0,1,0,2,0,2,2,0,1,1,1,2][i];
+        key=options.unknownVein===i ? 'DEADBEEF' : i<(options.mined||0) ? mined[type] : veins[type];
+      }
+      if (n===10) {
+        if (options.missingHive===i) return;
+        key=options.unknownHive===i ? 'D22D0024' : [0,2].includes(i) ? 'D7ACB8A2' : 'C79C01B0';
+      }
+      if (n===11) {
+        if (options.missingMerm===i) return;
+        key=options.unknownMerm===i ? 'DEADBEEF' : options.standing?.includes(i) ? 'A123E099' :
+          options.seated?.includes(i) ? '886D26E1' : 'F4B92939';
+        if (key==='A123E099') count++;
+      }
+      if (n===12) key=options.awake===i ? 'BDE5CBE5' : '92F59F5D';
       if (n===15 && i===3) key='0B8A5FAC';
       if (n===2 && i<(options.cleared||0)) key='A3EB41CC';
       if (n===15 && options.awake && i===4) key='30639F07';
@@ -93,6 +138,21 @@ function fixture({anchors,hints,zh}) {
         if (options.unexpected && i===2) key='DEADBEEF';
       }
       const target=item(point,key,'target');
+      if (n===6) {
+        target.style.width='3.0125%';
+        target.style.height='4.725%';
+      }
+      if (n===5) {
+        target.style.width=[6.0125,5.425,6.0125,3.4875,5.425][i]+'%';
+        target.style.height=[5.65,5.4625,5.65,5.25,5.4625][i]+'%';
+        target.taps=options.partial?.[i]||0;
+        target.ignore=options.ignore||0;
+        target.lag=options.lag;
+      }
+      if (n===3) {
+        target.style.width='3.0875%';
+        target.style.height='1.7375%';
+      }
       if (n===21) {
         target.style.width='6.225%';target.style.height='5.925%';
       }
@@ -114,6 +174,28 @@ function fixture({anchors,hints,zh}) {
         target.style.height=[1.6875,1.5625,1.3375][i]+'%';
       }
       target.index=i;
+      if (n===11) {
+        target.style.width='4.8875%';
+        target.style.height='3.6375%';
+        target.lag=options.lag;
+        target.ignore=options.ignore||0;
+        target.redraw=options.redraw;
+      }
+      if (n===12) {
+        target.style.width='4.075%';
+        target.style.height='3.2625%';
+        target.lag=options.lag;
+        target.ignore=options.miss===i ? 1 : 0;
+        target.selected=options.selected?.includes(i);
+        if (target.selected) count++;
+      }
+      if (n===10) {
+        target.style.width='3.5625%';
+        target.style.height='5.475%';
+        target.sequence=options.sequence?.[i]||[];
+        target.lag=options.lag;
+        setBees(target,options.bees?.[i]||0);
+      }
       if (n===17) {
         target.style.width='6.075%';
         target.style.height='9.1625%';
@@ -164,15 +246,69 @@ function fixture({anchors,hints,zh}) {
       item([5,83],'66EC1E1C','decoy');
       item([42,42],'E17848BF','decoy');
     }
-    if(n===3) for(let i=0;i<(held?6:7);i++) item([5+i*5,70],'ABCD1234','egg');
-    if(n===6) item([88,47],'1234ABCD','pick');
-    if(n===3 || n===6) item(anchors[n+1][0],'11111111','decoy');
+    if(n===3) {
+      count=options.filled?.length || 0;
+      // The last loose egg on a real 6/7 board followed all the rabbit holes.
+      if (options.reordered) {
+        item(anchors[4][0],'EB3DE215','decoy');
+        const house=item([1,28],'1DAADB20','decoy');
+        house.style.width='3.4875%';
+        house.style.height='5.25%';
+      }
+      for (let i=0;i<7-count-Number(held);i++) {
+        const egg=item(options.reordered && i===0 ? [1.1,32.4] : [5+i*5,70],'B95A3769','egg');
+        egg.style.width='1.8625%';
+        egg.style.height='1.2875%';
+        egg.delay=options.pickupDelay;
+      }
+    }
+    if(n===6) {
+      mining=options;
+      count=options.mined||0;
+      charges=options.charges||0;
+      if (!charges && !options.noPick) addPick();
+    }
+    if((n===3 && !options.reordered) || n===6) item(anchors[n+1][0],'11111111','decoy');
     if(n===2) item([51,71],'11111111','decoy');
+    if(n===12) {
+      // On the live map, the tree and the alert hound overlap two sleepers.
+      for(const [x,y,w,h,key] of [[96,25,6.075,9.1625,'31F616EC'],[14,44,4.075,3.2625,'9E18243D'],
+        [92,25,4.075,3.2625,'BDE5CBE5'],[90.6,70,3.0125,4.725,'5DFEFD12']]) {
+        const other=item([x,y],key,'decoy');
+        other.style.width=w+'%'; other.style.height=h+'%';
+        box.prepend(other);
+      }
+    }
     if(options.open) show();
   };
   function finish() {
     results.push(current);
-    if(window.reward) byId('opengift').hidden=false;
+    if (window.animateGift) {
+      // The reward tab hides itself after about 3.8 seconds. A gift on
+      // the table can appear first, and a scroll read can still be stale.
+      const day=current;
+      const showGift=()=>{
+        byId('opengift').hidden=false;
+        if (window.animateGift==='escape') {
+          original(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})),20);
+        }
+        original(()=>{
+          byId('opengift').hidden=true;
+          box.style.pointerEvents='none';
+          original(()=>{
+            box.style.pointerEvents='';
+            if (window.animateGift==='stay') return;
+            if (day===19) byId('close-button').addEventListener('click',()=>setup(day+1),{once:true});
+            else setup(day+1);
+          },25);
+        },58);
+      };
+      if (day===20) {
+        item([47.6,47.6],'4C9E1D0C','gift');
+        original(showGift,8);
+      } else showGift();
+    }
+    else if(window.reward) byId('opengift').hidden=false;
     else if (current===22) current=view=23; // leave the finished workout visible
     else setup(current+1);
   }
@@ -182,19 +318,103 @@ function fixture({anchors,hints,zh}) {
       const r=el.getBoundingClientRect();
       return e.clientX>=r.x && e.clientX<=r.right && e.clientY>=r.y && e.clientY<=r.bottom;
     });
-    if (el?.id==='scroll'){show();return;}
+    if (el?.id==='scroll'){
+      if (window.animateGift && (!byId('opengift').hidden || box.style.pointerEvents==='none'))
+        throw Error('Read the scroll during the reward transition');
+      show();return;
+    }
     actions.push([current,el?.dataset.role,el?.index]);
     if(window.breakAt===actions.length) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     if(!el || el.dataset.role==='decoy' || window.freeze) return;
-    if (current===3 && el.dataset.role==='egg') {if(!held){held=true;el.remove();}return;}
-    if (current===6 && el.dataset.role==='pick') {charges=15;return;}
-    if (current===3) {if(!held)return;held=false;}
-    if (current===6 && !charges--) return;
+    if (current===3 && el.dataset.role==='egg') {
+      if (held) throw Error('Already carrying an egg');
+      const pickup=()=>{held=true;el.remove();};
+      if(el.delay) original(pickup,el.delay);
+      else pickup();
+      return;
+    }
+    if (current===6 && el.dataset.role==='pick') {
+      if (charges) throw Error('Pickaxe already held');
+      charges=mining.durability||19;
+      el.remove();
+      return;
+    }
+    if (current===3) {
+      if (!held || !el.style.backgroundImage.includes('8583FA9A')) throw Error('Invalid egg placement');
+      held=false;
+    }
+    if (current===6) {
+      const type=veins.findIndex(key=>el.style.backgroundImage.includes(key));
+      if (type<0) throw Error('Tapped a mined vein');
+      if (!charges) return;
+      if (!--charges && !mining.noPick) {
+        // Replacement tools are appended after the logs, sometimes after a delay.
+        if (mining.lag) original(()=>{if(current===6) addPick();},mining.lag);
+        else addPick();
+      }
+      el.taps=(el.taps||0)+1;
+      if (el.taps===6) {
+        el.style.backgroundImage='url(/static/'+mined[type]+')';
+        if (++count===anchors[6].length) finish();
+      }
+      return;
+    }
     if (current===7) {if(++steps===4)finish();return;}
     if (current===10) {
-      const [x,y]=anchors[10][el.index];
-      item([x+2,y+1],'8F19039C','bee').classList.add('floating-bee');
-      if(++steps===10)finish();
+      if (box.style.pointerEvents==='none' || el.bees.length===2) throw Error('Premature or unnecessary hive click');
+      const total=el.sequence.shift() ?? (el.bees.length===3 ? 1 : el.bees.length+1);
+      const update=()=>{
+        setBees(el,total);
+        box.style.pointerEvents='';
+        if ([...box.querySelectorAll('[data-role="target"]')].every(h=>h.bees.length===2)) finish();
+      };
+      if (el.lag) {
+        box.style.pointerEvents='none';
+        original(update,el.lag);
+      } else update();
+      return;
+    }
+    if (current===11) {
+      if (box.style.pointerEvents==='none') throw Error('Merm still changing pose');
+      if (el.style.backgroundImage.includes('A123E099')) throw Error('Tapped a standing Merm');
+      if (el.ignore>0) {el.ignore--;return;}
+      const rise=()=>{
+        box.style.pointerEvents='';
+        const seated=el.style.backgroundImage.includes('886D26E1');
+        el.style.backgroundImage=seated ? 'url(/static/A123E099)' : 'url(/static/886D26E1)';
+        if (seated && ++count===6 && !window.stayAtMerms) finish();
+      };
+      if (el.redraw) {
+        const replacement=el.cloneNode();
+        replacement.index=el.index;
+        if (el.index===0) el.style.backgroundImage='url(/static/DEADBEEF)';
+        else el.style.backgroundImage='none';
+        original(()=>{
+          el.replaceWith(replacement);
+          replacement.style.backgroundImage='url(/static/886D26E1)';
+        },el.redraw);
+        return;
+      }
+      if (el.lag) {
+        box.style.pointerEvents='none';
+        original(rise,el.lag);
+      } else rise();
+      return;
+    }
+    if (current===12) {
+      if (box.style.pointerEvents==='none') throw Error('Hound map still busy');
+      if (!el.style.backgroundImage.includes('92F59F5D')) throw Error('Tapped an awake hound');
+      if (el.ignore) {el.ignore--;return;}
+      const select=()=>{
+        box.style.pointerEvents='';
+        // A selection leaves the image unchanged, even on the completed map.
+        if (!el.selected && ++count===6) finish();
+        el.selected=true;
+      };
+      if (el.lag) {
+        box.style.pointerEvents='none';
+        original(select,el.lag);
+      } else select();
       return;
     }
     if (current===15) {
@@ -287,10 +507,29 @@ function fixture({anchors,hints,zh}) {
       }
       return;
     }
-    if(current===5 && e.clientY < el.getBoundingClientRect().top+19)return;
+    if (current===5) {
+      const i=el.index, r=el.getBoundingClientRect();
+      const dx=(e.clientX-r.left)/r.width, dy=(e.clientY-r.top)/r.height;
+      if (!el.style.backgroundImage.includes(shut5[i])) throw Error('Door already open');
+      if (Math.abs(dx-[.31,.36,.31,.59,.64][i])>.08 || dy<.63 || dy>.90) throw Error('Missed door');
+      if (box.style.pointerEvents==='none') throw Error('Door still busy');
+      if (el.ignore>0) {el.ignore--;return;}
+      const knock=()=>{
+        box.style.pointerEvents='';
+        if (++el.taps===3) {
+          el.style.backgroundImage='url(/static/'+open5[i]+')';
+          if (++count===5 && !window.stayAtDoors) finish();
+        }
+      };
+      if (el.lag) {
+        box.style.pointerEvents='none';
+        original(knock,el.lag);
+      } else knock();
+      return;
+    }
     el.taps=(el.taps||0)+1;
-    if (el.taps<({1:4,5:3,6:5,11:3}[current]||1)) return;
-    const end={1:'D71124E4',2:'A3EB41CC',3:'D3FE5E17',4:'0AC3B47B',6:'5DFEFD12',8:'5B8C9C2A',9:'27E4923A',11:'A123E099',13:'64FEC2E3',14:'D08E961A'};
+    if (current===1 && el.taps<4) return;
+    const end={1:'D71124E4',2:'A3EB41CC',3:'D3FE5E17',4:'0AC3B47B',8:'5B8C9C2A',9:'27E4923A',13:'64FEC2E3',14:'D08E961A'};
     if (end[current]) el.style.backgroundImage='url(/static/'+end[current]+')';
     if (++count===anchors[current].length)finish();
   };
@@ -306,6 +545,8 @@ function fixture({anchors,hints,zh}) {
   assert.deepEqual(anchors[18],[[44.5,22.4],[37.6,27.4],[36.2,27.9],[45.3,31.8],[44.4,32.8],[48.4,33.6],[51.5,34.5],[45.8,34.7],[86.3,66]]);
   assert.deepEqual(anchors[17],[[96,25],[-2.7,53],[93,83]]);
   assert.deepEqual(anchors[16],[[88,57.3],[90.61,59.1],[1,85.6]]);
+  assert.deepEqual(anchors[11],[[44.8,23.1],[25.3,25.9],[46.6,26.1],[55.9,30.1],[45.4,36.9],[41.3,38.1]]);
+  assert.deepEqual(anchors[12],[[94,27],[77,35],[92,37],[12,42],[92,68],[7,76]]);
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     const page=await browser.newPage({viewport:{width:920,height:640}});
@@ -340,7 +581,7 @@ function fixture({anchors,hints,zh}) {
       window.scrollTo(700,1300);
       window.reward=true;
     });
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     const berries=await page.evaluate(()=>actions.map(a=>a[2]));
     assert.equal(berries.length,16);
     assert.equal(new Set(berries).size,16);
@@ -348,6 +589,210 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(2);window.freeze=true;});
     assert.match(await click('one'),/没有观察到/);
     assert.match(await control('progress').innerText(),/ 1 \/ 22/);
+    await init();
+    // Reproduce the four open doors on the saved map at 33% scale.
+    await page.evaluate(()=>{
+      setup(5,{opened:[0,1,2,4],lag:18});
+      const box=document.getElementById('openmap');
+      box.style.width=box.style.height='1333px';
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/4 \/ 5/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(3).fill([5,'target',3]));
+
+    await init();
+    await page.evaluate(()=>setup(5,{opened:[0,1,2,4],partial:{3:2},ignore:3}));
+    assert.match(await click('one'),/进入下一关/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(4).fill([5,'target',3]));
+
+    await init();
+    await page.evaluate(()=>{setup(5,{opened:[0,1,2,4]});window.stayAtDoors=true;});
+    assert.match(await click('one'),/5 扇门都已打开/);
+    assert.match(await click('one'),/600/);
+    assert.equal(await page.evaluate(()=>actions.length),3);
+
+    await init();
+    for (const opts of [{missingDoor:3},{unknownDoor:3}]) {
+      await page.evaluate(o=>setup(5,o),opts);
+      assert.match(await click('one'),/未能核对全部/);
+      assert.equal(await page.evaluate(()=>actions.length),0);
+    }
+    await page.evaluate(()=>{setup(5,{opened:[0,1,2,4]});window.freeze=true;});
+    assert.match(await click('one'),/最左侧的窄屋/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(6).fill([5,'target',3]));
+
+    // At 33% zoom the first two veins were clear and no pickaxe was on the ground.
+    await init();
+    await page.evaluate(()=>{
+      setup(6,{mined:2,charges:2,durability:13,lag:14});
+      const box=document.getElementById('openmap');
+      box.style.width=box.style.height='1333px';
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/2 \/ 12/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    const mineActions=await page.evaluate(()=>actions);
+    assert.deepEqual(mineActions[0],[6,'target',2]);
+    assert.equal(mineActions.filter(a=>a[1]==='pick').length,5);
+    assert.ok(mineActions.every(a=>a[1]==='pick' || (a[1]==='target' && a[2]>=2)));
+
+    // A tool can remain held past the old 15-click cutoff.
+    await init();
+    await page.evaluate(()=>setup(6,{durability:100}));
+    assert.match(await click('one'),/进入下一关/);
+    assert.deepEqual(await page.evaluate(()=>actions.filter(a=>a[1]!=='target').map(a=>a[1])),['pick']);
+
+    await init();
+    for (const opts of [{missingVein:4},{unknownVein:11}]) {
+      await page.evaluate(o=>setup(6,o),opts);
+      assert.match(await click('one'),/未能核对全部 12 处金矿/);
+    }
+    await page.evaluate(()=>setup(6,{mined:12}));
+    assert.match(await click('one'),/地图呈现完成状态/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+
+    await init();
+    await page.evaluate(()=>{setup(6);window.freeze=true;});
+    assert.match(await click('one'),/未确认拿到镐子/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[1])),['pick']);
+
+    await init();
+    await page.evaluate(()=>{
+      setup(6,{noPick:true});
+      // An unrelated small sprite between the houses and logs is not a tool.
+      const fake=document.querySelector('[data-role="target"]').cloneNode();
+      fake.dataset.role='decoy';
+      fake.style.cssText='left:94%;top:42%;background-image:url(/static/DEADBEEF)';
+      document.querySelectorAll('[data-role="decoy"]')[1].before(fake);
+    });
+    assert.match(await click('one'),/矿石没有继续变化/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(11).fill([6,'target',0]));
+
+    // The stalled map had 2, 3, 0, 0, 0 bees. A tap can leave a count
+    // unchanged, and the second hive can jump straight from three to one.
+    await init();
+    await page.evaluate(()=>{
+      setup(10,{bees:[2,3,0,0,0],sequence:{1:[3,1,2],2:[3,1,2]}});
+      const box=document.getElementById('openmap');
+      box.style.width=box.style.height='1333px';
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/2 · 3 · 0 · 0 · 0/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[1,1,1,2,2,2,3,3,4,4]);
+
+    await init();
+    await page.evaluate(()=>setup(10,{bees:[2,1,2,2,2],lag:55}));
+    assert.match(await click('one'),/进入下一关/);
+    assert.deepEqual(await page.evaluate(()=>actions),[[10,'target',1]]);
+
+    await init();
+    await page.evaluate(()=>setup(10,{bees:[2,2,2,2,2]}));
+    assert.match(await click('one'),/地图呈现完成状态/);
+    for (const opts of [{missingHive:4},{unknownHive:2}]) {
+      await page.evaluate(o=>setup(10,o),opts);
+      assert.match(await click('one'),/未能核对全部 5 个大蜂窝/);
+    }
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(10,{bees:[2,3,0,0,0]});window.freeze=true;});
+    assert.match(await click('one'),/第 2 个蜂窝仍有 3 只蜜蜂/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(4).fill([10,'target',1]));
+
+    // 33% zoom, five prone Merms and one already upright on the stalled board.
+    await init();
+    await page.evaluate(()=>{
+      setup(11,{standing:[4],lag:110});
+      const box=document.getElementById('openmap');
+      box.style.width=box.style.height='1333px';
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/已站直 1 \/ 6/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,0,1,1,2,2,3,3,5,5]);
+    assert.equal(await page.locator('[data-role="target"][style*="A123E099"]').count(),6);
+
+    await init();
+    await page.evaluate(()=>setup(11,{standing:[4,5],seated:[3]}));
+    assert.match(await click('one'),/进入下一关/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,0,1,1,2,2,3]);
+
+    await init();
+    await page.evaluate(()=>{
+      setup(11,{standing:[0,1,3,4,5],seated:[2],ignore:1});
+      window.stayAtMerms=true;
+    });
+    assert.match(await click('one'),/6 只鱼人都已站直/);
+    assert.match(await control('signal').innerText(),/6 \/ 6/);
+    assert.match(await click('one'),/节日潘趣茶几/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(2).fill([11,'target',2]));
+
+    await init();
+    for (const opts of [{missingMerm:4},{unknownMerm:2}]) {
+      await page.evaluate(o=>setup(11,o),opts);
+      assert.match(await click('one'),/未能核对全部 6 只鱼人/);
+    }
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(11,{standing:[0,1]});window.freeze=true;});
+    assert.match(await click('one'),/第 3 只鱼人仍未站直/);
+    assert.deepEqual(await page.evaluate(()=>actions),Array(3).fill([11,'target',2]));
+
+    // Two separate repaints outlast the old pose and verification timeouts combined.
+    await init();
+    await page.evaluate(()=>{
+      setup(11,{standing:[2,3,4,5],redraw:140});
+      window.reward=true;
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,0,1,1]);
+
+    // The missing pose only comes back after the second scroll recheck.
+    await init();
+    await page.evaluate(()=>{
+      setup(11,{standing:[0,1,2,3,4],unknownMerm:5});
+      window.reward=true;
+      let reads=0;
+      document.getElementById('close-button').addEventListener('click',()=>{
+        if (++reads===3) document.querySelector('[style*="DEADBEEF"]').style.backgroundImage='url(/static/886D26E1)';
+      });
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),[[11,'target',5]]);
+
+    await init();
+    await page.evaluate(()=>{
+      setup(12,{lag:60});
+      const box=document.getElementById('openmap');
+      box.style.width=box.style.height='1333px';
+      window.reward=true;
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,1,2,3,4,5]);
+    await init();
+    await page.evaluate(()=>{setup(12,{miss:1,selected:[0,3]});window.reward=true;});
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,1,2,3,4,5,0,1]);
+    await init();
+    await page.evaluate(()=>setup(12,{awake:2}));
+    assert.match(await click('one'),/未能核对全部 6 只睡着的猎犬/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(12);window.freeze=true;});
+    assert.match(await click('one'),/没有观察到新礼盒/);
+    assert.equal(await page.evaluate(()=>actions.length),12);
+    assert.match(await control('progress').innerText(),/11 \/ 22/);
+    await init();
+    await page.evaluate(()=>{setup(12,{selected:[0,1,3,4,5]});});
+    assert.match(await click('one'),/进入下一关/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[0,1,2]);
+    await init();
+    await page.evaluate(()=>{setup(12);window.breakAt=1;});
+    assert.match(await click('one'),/已停止/);
+    assert.equal(await page.evaluate(()=>actions.length),1);
+
     await init();
     await page.evaluate(()=>setup(15,{older:true,awake:true}));
     await click('scan');
@@ -358,7 +803,7 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(16,{open:true,rescued:1}); window.reward=true;
       document.querySelector('#scroll-line-container').textContent='平原上面来闲逛，小牛脱困要帮忙！';
     });
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.match(await control('heading').innerText(),/16.*小牛脱困/);
     assert.match(await control('signal').innerText(),/3 \/ 3/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[...Array(7).fill(1),...Array(18).fill(2)]);
@@ -379,7 +824,7 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/17.*树精守卫/);
     assert.match(await control('signal').innerText(),/2 \/ 3/);
     assert.equal(await page.evaluate(()=>actions.length),0);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),[[17,'target',1],[17,'target',2]]);
     await init();
     await page.evaluate(()=>{setup(17);window.freeze=true;});
@@ -396,7 +841,7 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/18.*沼泽气泡/);
     assert.match(await control('signal').innerText(),/5 \/ 9/);
     assert.equal(await page.evaluate(()=>actions.length),0);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[4,5,6,7,8]);
     assert.match(await control('progress').innerText(),/18 \/ 22/);
     await init();
@@ -417,7 +862,7 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/19.*引来乌鸦/);
     assert.match(await control('signal').innerText(),/1 \/ 3/);
     assert.equal(await page.evaluate(()=>actions.length),0);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[1,1,2,2,2,2,2,2,2]);
     assert.match(await control('progress').innerText(),/19 \/ 22/);
     await init();
@@ -441,12 +886,12 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/20.*建造沙堡/);
     assert.match(await control('signal').innerText(),/2 \/ 5/);
     assert.equal(await page.evaluate(()=>actions.length),0);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2])),[2,3,4]);
     assert.match(await control('progress').innerText(),/20 \/ 22/);
     await init();
     await page.evaluate(()=>{setup(20,{built:3});window.reward=true;});
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[2]??a[1])),[3,'bucket',3,4]);
     await init();
     await page.evaluate(()=>{setup(20,{built:4,held:true});window.stayOnBeach=true;});
@@ -490,7 +935,7 @@ function fixture({anchors,hints,zh}) {
     assert.match(await control('heading').innerText(),/21.*独眼巨鹿/);
     assert.match(await control('signal').innerText(),/已定位独眼/);
     assert.equal(await page.evaluate(()=>actions.length),0);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),[[21,'target',0]]);
     assert.match(await control('progress').innerText(),/21 \/ 22/);
     await init();
@@ -547,7 +992,7 @@ function fixture({anchors,hints,zh}) {
     await click('scan');
     assert.match(await control('heading').innerText(),/22.*沃尔夫冈/);
     assert.match(await control('signal').innerText(),/0 \/ 3/);
-    assert.match(await click('one'),/新礼盒/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),[0,1,2].map(i=>[22,'target',i]));
     assert.match(await control('progress').innerText(),/22 \/ 22/);
     await init();
@@ -587,15 +1032,63 @@ function fixture({anchors,hints,zh}) {
     await init();
     await page.evaluate(()=>setup(2,{gift:true}));
     assert.match(await click('all'),/现有礼盒/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
     await page.evaluate(()=>setup(2,{cleared:15}));
     await click('one');
     assert.deepEqual(await page.evaluate(()=>actions),[[2,'target',15]]);
+    // Continue must wait out the reward tab, reread a stale scroll and
+    // solve the remaining days without another button press.
+    await init();
+    await page.evaluate(()=>{setup(19,{visited:2});window.animateGift=true;});
+    const continued=await click('all');
+    assert.deepEqual(await page.evaluate(()=>results),[19,20,21,22],continued);
+    assert.match(continued,/尚未适配/);
+    assert.equal(await page.evaluate(()=>actions.some(a=>a[1]!=='target' && a[1]!=='bucket')),false);
+    await init();
+    await page.evaluate(()=>{setup(21);window.animateGift='stay';});
+    assert.match(await click('all'),/暂无下一条卷轴/);
+    assert.deepEqual(await page.evaluate(()=>results),[21]);
+    assert.equal(await page.evaluate(()=>actions.length),1);
+    await init();
+    await page.evaluate(()=>{setup(21);window.animateGift='escape';});
+    assert.match(await click('all'),/已停止/);
+    assert.deepEqual(await page.evaluate(()=>results),[21]);
+    await init();
+    await page.evaluate(()=>{setup(21);window.animateGift=true;});
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>results),[21]);
     await init();
     await page.evaluate(()=>{actions.length=0;setup(1);window.breakAt=1;});
     assert.match(await click('all'),/已停止/);
     assert.equal(await page.evaluate(()=>actions.length),1);
-    await page.evaluate(()=>{actions.length=0;window.breakAt=0;setup(3,{held:true});window.reward=true;});
-    assert.match(await click('one'),/新礼盒/);
+    await init();
+    await page.evaluate(()=>{
+      setup(3,{reordered:true,filled:[0,1,2,3,4,6],pickupDelay:24});
+      document.querySelector('#openmap').style.width='1333px';
+      document.querySelector('#openmap').style.height='1333px';
+      window.scrollTo(0,210);
+      window.reward=true;
+    });
+    await click('scan');
+    assert.match(await control('signal').innerText(),/6 \/ 7/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[1])),['egg','target']);
+    assert.equal(await page.evaluate(()=>actions[1][2]),5);
+    await init();
+    await page.evaluate(()=>setup(3,{missingNest:2}));
+    assert.match(await click('one'),/数量不符/);
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>setup(3,{filled:[0,1,2,3,4,5,6]}));
+    await click('one');
+    assert.equal(await page.evaluate(()=>actions.length),0);
+    await page.evaluate(()=>{setup(3,{reordered:true});window.freeze=true;});
+    assert.match(await click('all'),/未确认拿到鸟蛋/);
+    assert.deepEqual(await page.evaluate(()=>actions.map(a=>a[1])),['egg']);
+    await init();
+    await page.evaluate(()=>{setup(3,{held:true});window.reward=true;});
+    await click('scan');
+    assert.match(await control('signal').innerText(),/手上有蛋/);
+    assert.match(await click('one'),/^新礼盒已出现/);
     assert.equal(await page.evaluate(()=>actions.length),13);
     assert.equal(await page.evaluate(()=>actions[0][1]),'target');
     const handle=await control('handle').boundingBox();
@@ -663,6 +1156,6 @@ function fixture({anchors,hints,zh}) {
     assert.match(msg,/未适配|Unsupported/);
     assert.match(await control('heading').innerText(),/23/);
     assert.ok(await page.locator('#openscroll').isHidden());
-    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, gift, drag, resize, 22 simulated levels, partial and completed workouts, missing gear and unresponsive targets, hidden and revealed Deerclops, slow scroll, sandcastles and bucket recovery, seed piles and delayed crows, marsh bubbles, calf rescue, edge Treeguards, unknown scroll');
+    console.log('PASS: scroll, solved map, stale gift, partial map, Escape, held egg, reordered eggs, delayed pickup, missing nest, gift, drag, resize, 22 simulated levels, delayed and unresponsive Merms, partial and completed workouts, missing gear and unresponsive targets, hidden and revealed Deerclops, slow scroll, sandcastles and bucket recovery, seed piles and delayed crows, marsh bubbles, calf rescue, edge Treeguards, unknown scroll');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

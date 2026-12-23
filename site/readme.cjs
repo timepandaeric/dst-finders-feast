@@ -1,5 +1,5 @@
 // The release notes and local-only installer block stay in each README.
-// All day numbers, instructions, illustrations and reward labels come from the site build.
+// All day numbers, instructions, icons and reward labels come from the site build.
 
 function button(text) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="222" height="48" viewBox="0 0 222 48">
@@ -33,7 +33,7 @@ function readme({i,version,n,days,steps,gifts,install,tm,game,repo,rewards,url,f
   const rows=gifts.map((g,k)=>{
     const name=i ? g.name[1] : g.name[0];
     const subtitle=i ? (g.item[1]==='Currency'?'':g.item[1]) : g.name[1];
-    return `| [**${String(g.day).padStart(2,'0')}**](${url}#day-${g.day}) · **${days[k][i]}**<br>${steps[k][i]} | <img width="54" src="docs/rewards/${g.icon}.webp" alt="${esc(name)}"> | **${name}**${subtitle?'<br>'+subtitle:''} |`;
+    return `| [**${String(g.day).padStart(2,'0')}**](${url}#day-${g.day}) · **${days[k][i]}**<br>${steps[k][i]} | <img width="54" src="docs/rewards/${g.icon}.png" alt="${esc(name)}"> | **${name}**${subtitle?'<br>'+subtitle:''} |`;
   }).reverse().join('\n');
   const fold=(title,body)=>`<details>
 <summary><strong>${title}</strong></summary>
@@ -53,11 +53,11 @@ ${g.tip[i]}
     'Use **Scan** to read the newest scroll and check progress. Choose **Solve** for one puzzle or **Continue** to catch up in order. Drag the title bar to move the panel or double-click to reset it. Keep the event tab active and press **Esc** to stop.');
   const troubleshooting=faq.map(([q,a])=>fold(q,a)).join('\n\n');
   const validation=t(
-    '本地模拟覆盖全部已支持关卡。第 20、21 关已在活动页核对完成后的地图变化和 Klei 奖励记录。其他关卡的实页验证程度不一。第 3、6 关受临时物品的图层顺序影响，第 5、12 关很难只凭静态地图判断完成状态。第 15 关需要确认合成结果。遇到异常时可手动完成一步再点「检测」。',
-    'Local simulations cover all supported puzzles. We checked map changes and Klei rewards for days 20 and 21 on the live site. Live coverage varies for earlier days. Days 3 and 6 depend on temporary layers, days 5 and 12 can be ambiguous on a still map, and day 15 depends on the crafted item. Try a manual step and scan again if needed.');
+    '本地模拟覆盖全部已支持关卡。第 20、21 关已在活动页核对完成后的地图变化和 Klei 奖励记录。其他关卡的实页验证程度不一。第 3 关会在全图查找散落的蛋，第 5 关会检查每扇门的开关状态。第 6 关会跳过已采完的矿，镐子重新出现时再拿取。第 12 关很难只凭静态地图判断完成状态。第 15 关需要确认合成结果。遇到异常时可手动完成一步再点「检测」。',
+    'Local simulations cover all supported puzzles. We checked map changes and Klei rewards for days 20 and 21 on the live site. Live coverage varies for earlier days. Day 3 scans the whole map for loose eggs. Day 5 checks each door. Day 6 skips mined veins and picks up the tool when it reappears. Day 12 can be ambiguous on a still map, and day 15 depends on the crafted item. Try a manual step and scan again if needed.');
   const dev=t(
-    '脚本中的 \`chapters\` 和 \`instructions\` 提供双语关卡与简要解法。核实奖励后，在 [rewards.json](site/rewards.json) 追加对应条目，将新插图放进 [docs/rewards](docs/rewards/)，在两份 README 的更新日志顶部记录新版本。用 Node.js 22 运行 \`node site/build.cjs --write\` 生成双语 README 和网站，\`node site/build.cjs --check\` 检查同步情况。推送到 `main` 后，GitHub Actions 会部署官网并同步图鉴，仅在脚本版本号升高且标签不存在时创建 Release。手动维护的内容包括更新日志和本地安装区块，其余 README 文案来自 [readme.cjs](site/readme.cjs) 和 [build.cjs](site/build.cjs)。',
-    'Bilingual titles and short solutions come from \`chapters\` and \`instructions\`. Verify the reward, add it to [rewards.json](site/rewards.json), put any new artwork in [docs/rewards](docs/rewards/) and prepend release notes in both READMEs. With Node.js 22, run \`node site/build.cjs --write\` to generate both READMEs and the website. Use \`node site/build.cjs --check\` to check for drift. On pushes to `main`, GitHub Actions deploys the site, refreshes the guides and creates a release only for a higher script version with no existing tag. Edit release notes and local installation blocks in place. Other README copy lives in [readme.cjs](site/readme.cjs) and [build.cjs](site/build.cjs).');
+    '脚本中的 \`chapters\` 和 \`instructions\` 提供双语关卡与简要解法。核实奖励后，在 [rewards.json](site/rewards.json) 追加对应条目，将 Klei 官方 PNG 图标放进 [docs/rewards](docs/rewards/)，并在 [sources.json](docs/rewards/sources.json) 记录图片来源，在两份 README 的更新日志顶部记录新版本。用 Node.js 22 运行 \`node site/build.cjs --write\` 生成双语 README 和网站，\`node site/build.cjs --check\` 检查同步情况。推送到 `main` 后，GitHub Actions 会部署官网并同步图鉴，仅在脚本版本号升高且标签不存在时创建 Release。手动维护的内容包括更新日志和本地安装区块，其余 README 文案来自 [readme.cjs](site/readme.cjs) 和 [build.cjs](site/build.cjs)。',
+    'Bilingual titles and short solutions come from \`chapters\` and \`instructions\`. Verify the reward, add it to [rewards.json](site/rewards.json), save the official Klei PNG in [docs/rewards](docs/rewards/), record its URL in [sources.json](docs/rewards/sources.json) and prepend release notes in both READMEs. With Node.js 22, run \`node site/build.cjs --write\` to generate both READMEs and the website. Use \`node site/build.cjs --check\` to check for drift. On pushes to `main`, GitHub Actions deploys the site, refreshes the guides and creates a release only for a higher script version with no existing tag. Edit release notes and local installation blocks in place. Other README copy lives in [readme.cjs](site/readme.cjs) and [build.cjs](site/build.cjs).');
   const test=t('安装 Chrome 和 \`playwright-core\` 后运行以下本地测试。','With Chrome and \`playwright-core\` installed, run these local tests.');
   const content=`<!-- Generated by site/build.cjs. Keep the changelog below when regenerating. -->
 <p align="center">
@@ -100,8 +100,8 @@ ${controls}
 <a name="rewards"></a>
 ## ${t('🎁 关卡与奖励图鉴','🎁 Daily puzzles and rewards')}
 
-${t(`已支持 **第 1–${n} 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](${url}#guide)。图标为原创示意图，实际奖励以 [Klei 交易记录](${rewards})为准。`,
-`**Days 1–${n}** are supported. Select a day for its walkthrough or [search by reward](${url}#guide). Icons are original illustrations. Verify delivery in [Klei history](${rewards}).`)}
+${t(`已支持 **第 1–${n} 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](${url}#guide)。奖励图标来自 [Klei 交易记录](${rewards})，可在该页核对到账情况。`,
+`**Days 1–${n}** are supported. Select a day for its walkthrough or [search by reward](${url}#guide). Reward icons come from [Klei’s transaction history](${rewards}), where you can verify delivery.`)}
 
 | ${t('关卡与解法','Puzzle and solution')} | &nbsp;🎁&nbsp; | ${t('通关奖励','Reward')} |
 |:---|:---:|:---|
@@ -131,7 +131,7 @@ ${log.length>3?fold(t('早期版本','Older versions'),log.slice(3).join('\n\n')
 
 ${fold(t('维护与测试','Development and testing'),dev+'\n\n'+test+'\n\n\`\`\`sh\nnode tests/map.cjs\nnode tests/zoom.cjs\nnode tests/updates.cjs\n\`\`\`')}
 
-${t('资料来源','Sources')}　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) · [${t('饥荒维基','DST Wiki (中文)')}](https://dontstarve.huijiwiki.com/wiki/%E5%AF%BB%E5%AE%9D%E7%9B%9B%E5%AE%B4) · [Keylol](https://keylol.com/t1056982-1-1)
+${t('资料来源','Sources')}　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276)
 
 <p align="center">${t('如果这份图鉴帮你找到了礼物，欢迎给项目点一颗 ⭐ Star。','If the guide helped you find a gift, consider starring the project ⭐')}　·　<a href="${repo}/issues">${t('反馈问题','Report an issue')}</a></p>
 `;

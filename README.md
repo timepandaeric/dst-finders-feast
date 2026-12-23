@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.8.0 · 支持 22 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.8.7 · 支持 22 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,32 +36,32 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–22 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。图标为原创示意图，实际奖励以 [Klei 交易记录](https://accounts.klei.com/account/transactions)为准。
+已支持 **第 1–22 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
-| [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.webp" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
-| [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.webp" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
-| [**20**](https://timepandaeric.github.io/dst-finders-feast/#day-20) · **建造沙堡**<br>拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。 | <img width="54" src="docs/rewards/spools.webp" alt="675 线轴"> | **675 线轴**<br>675 Spools |
-| [**19**](https://timepandaeric.github.io/dst-finders-feast/#day-19) · **引来乌鸦**<br>反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。 | <img width="54" src="docs/rewards/icebox.webp" alt="糖霜冰箱"> | **糖霜冰箱**<br>Frosted Ice Box |
-| [**18**](https://timepandaeric.github.io/dst-finders-feast/#day-18) · **沼泽气泡**<br>点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。 | <img width="54" src="docs/rewards/shovel.webp" alt="薄荷金铲子"> | **薄荷金铲子**<br>Pepperminted Shovel |
-| [**17**](https://timepandaeric.github.io/dst-finders-feast/#day-17) · **树精守卫**<br>点击右上、左侧中部和右下的 3 只树精守卫。 | <img width="54" src="docs/rewards/pitchfork.webp" alt="薄荷金干草叉"> | **薄荷金干草叉**<br>Pepperminted Pitchfork |
-| [**16**](https://timepandaeric.github.io/dst-finders-feast/#day-16) · **小牛脱困**<br>反复点击牛毛堆，右侧两处，左下角一处。 | <img width="54" src="docs/rewards/pickaxe.webp" alt="薄荷金鹤嘴锄"> | **薄荷金鹤嘴锄**<br>Pepperminted Pickaxe |
-| [**15**](https://timepandaeric.github.io/dst-finders-feast/#day-15) · **叫醒熊獾**<br>收集 3 件道具，再使用科学机器。 | <img width="54" src="docs/rewards/points.webp" alt="600 科雷点数"> | **600 科雷点数**<br>600 Klei Points |
-| [**14**](https://timepandaeric.github.io/dst-finders-feast/#day-14) · **蘑菇**<br>收集 12 簇蘑菇，留意重叠处。 | <img width="54" src="docs/rewards/axe.webp" alt="薄荷金斧头"> | **薄荷金斧头**<br>Pepperminted Axe |
-| [**13**](https://timepandaeric.github.io/dst-finders-feast/#day-13) · **营火**<br>点燃 8 处营火。 | <img width="54" src="docs/rewards/hoe.webp" alt="薄荷金园艺锄"> | **薄荷金园艺锄**<br>Pepperminted Garden Hoe |
-| [**12**](https://timepandaeric.github.io/dst-finders-feast/#day-12) · **猎犬**<br>只点睡着的 6 只猎犬。 | <img width="54" src="docs/rewards/fireplace.webp" alt="节庆壁炉"> | **节庆壁炉**<br>Festive Fireplace |
-| [**11**](https://timepandaeric.github.io/dst-finders-feast/#day-11) · **鱼人**<br>调整 6 只鱼人的姿势，让它们站直。 | <img width="54" src="docs/rewards/table.webp" alt="节日潘趣茶几"> | **节日潘趣茶几**<br>Holiday Punch Table |
-| [**10**](https://timepandaeric.github.io/dst-finders-feast/#day-10) · **蜂窝**<br>调节 5 个大蜂窝，每处留 2 只蜜蜂。 | <img width="54" src="docs/rewards/spools.webp" alt="675 线轴"> | **675 线轴**<br>675 Spools |
-| [**09**](https://timepandaeric.github.io/dst-finders-feast/#day-9) · **猪人房**<br>点亮猪王附近的 7 间猪人房。 | <img width="54" src="docs/rewards/gramophone.webp" alt="姜饼留声机"> | **姜饼留声机**<br>Gingerbread Gramophone |
-| [**08**](https://timepandaeric.github.io/dst-finders-feast/#day-8) · **雪球桶**<br>找齐 9 个装满雪球的木桶。 | <img width="54" src="docs/rewards/hat.webp" alt="节庆绒毛猫帽"> | **节庆绒毛猫帽**<br>Festive Fluff Cat Cap |
-| [**07**](https://timepandaeric.github.io/dst-finders-feast/#day-7) · **树桩里的蜘蛛**<br>检查倒木，找到蜘蛛就停。 | <img width="54" src="docs/rewards/desk.webp" alt="礼尚往来制图桌"> | **礼尚往来制图桌**<br>Gift-Mapping Station |
-| [**06**](https://timepandaeric.github.io/dst-finders-feast/#day-6) · **金矿**<br>用镐子开采 12 处矿，耐久耗尽后再取。 | <img width="54" src="docs/rewards/campfire.webp" alt="拐杖糖营火"> | **拐杖糖营火**<br>Candy Cane Campfire |
-| [**05**](https://timepandaeric.github.io/dst-finders-feast/#day-5) · **姜饼屋**<br>左上方 5 间姜饼屋，每扇门敲 3 下。 | <img width="54" src="docs/rewards/points.webp" alt="600 科雷点数"> | **600 科雷点数**<br>600 Klei Points |
-| [**04**](https://timepandaeric.github.io/dst-finders-feast/#day-4) · **兔子洞**<br>让 9 只兔子缩回洞里。 | <img width="54" src="docs/rewards/brush.webp" alt="节庆刷子"> | **节庆刷子**<br>Festive Brush |
-| [**03**](https://timepandaeric.github.io/dst-finders-feast/#day-3) · **高鸟蛋**<br>一次拿一枚蛋，放进空巢，共 7 枚。 | <img width="54" src="docs/rewards/boomerang.webp" alt="槲寄镖"> | **槲寄镖**<br>Missiletoe |
-| [**02**](https://timepandaeric.github.io/dst-finders-feast/#day-2) · **浆果丛**<br>采摘分布在全图的 16 丛浆果。 | <img width="54" src="docs/rewards/backpack.webp" alt="圣诞大礼包"> | **圣诞大礼包**<br>Yule Lug |
-| [**01**](https://timepandaeric.github.io/dst-finders-feast/#day-1) · **沙滩木箱**<br>反复敲击沙滩上的 11 个木箱。 | <img width="54" src="docs/rewards/armor.webp" alt="礼品包装木甲"> | **礼品包装木甲**<br>Gift-Wrapped Wood Armor |
+| [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.png" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
+| [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.png" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
+| [**20**](https://timepandaeric.github.io/dst-finders-feast/#day-20) · **建造沙堡**<br>拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。 | <img width="54" src="docs/rewards/spools.png" alt="675 线轴"> | **675 线轴**<br>675 Spools |
+| [**19**](https://timepandaeric.github.io/dst-finders-feast/#day-19) · **引来乌鸦**<br>反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。 | <img width="54" src="docs/rewards/icebox.png" alt="糖霜冰箱"> | **糖霜冰箱**<br>Frosted Ice Box |
+| [**18**](https://timepandaeric.github.io/dst-finders-feast/#day-18) · **沼泽气泡**<br>点击上方沼泽的 8 处气泡和右下池塘的 1 处气泡，让鱼人浮出水面。 | <img width="54" src="docs/rewards/shovel.png" alt="薄荷金铲子"> | **薄荷金铲子**<br>Pepperminted Shovel |
+| [**17**](https://timepandaeric.github.io/dst-finders-feast/#day-17) · **树精守卫**<br>点击右上、左侧中部和右下的 3 只树精守卫。 | <img width="54" src="docs/rewards/pitchfork.png" alt="薄荷金干草叉"> | **薄荷金干草叉**<br>Pepperminted Pitchfork |
+| [**16**](https://timepandaeric.github.io/dst-finders-feast/#day-16) · **小牛脱困**<br>反复点击牛毛堆，右侧两处，左下角一处。 | <img width="54" src="docs/rewards/pickaxe.png" alt="薄荷金鹤嘴锄"> | **薄荷金鹤嘴锄**<br>Pepperminted Pickaxe |
+| [**15**](https://timepandaeric.github.io/dst-finders-feast/#day-15) · **叫醒熊獾**<br>收集 3 件道具，再使用科学机器。 | <img width="54" src="docs/rewards/points.png" alt="600 科雷点数"> | **600 科雷点数**<br>600 Klei Points |
+| [**14**](https://timepandaeric.github.io/dst-finders-feast/#day-14) · **蘑菇**<br>收集 12 簇蘑菇，留意重叠处。 | <img width="54" src="docs/rewards/axe.png" alt="薄荷金斧头"> | **薄荷金斧头**<br>Pepperminted Axe |
+| [**13**](https://timepandaeric.github.io/dst-finders-feast/#day-13) · **营火**<br>点燃 8 处营火。 | <img width="54" src="docs/rewards/hoe.png" alt="薄荷金园艺锄"> | **薄荷金园艺锄**<br>Pepperminted Garden Hoe |
+| [**12**](https://timepandaeric.github.io/dst-finders-feast/#day-12) · **猎犬**<br>只点睡着的 6 只猎犬。 | <img width="54" src="docs/rewards/fireplace.png" alt="节庆壁炉"> | **节庆壁炉**<br>Festive Fireplace |
+| [**11**](https://timepandaeric.github.io/dst-finders-feast/#day-11) · **鱼人**<br>调整 6 只鱼人的姿势，让它们站直。 | <img width="54" src="docs/rewards/table.png" alt="节日潘趣茶几"> | **节日潘趣茶几**<br>Holiday Punch Table |
+| [**10**](https://timepandaeric.github.io/dst-finders-feast/#day-10) · **蜂窝**<br>调节 5 个大蜂窝，每处留 2 只蜜蜂。 | <img width="54" src="docs/rewards/spools.png" alt="675 线轴"> | **675 线轴**<br>675 Spools |
+| [**09**](https://timepandaeric.github.io/dst-finders-feast/#day-9) · **猪人房**<br>点亮猪王附近的 7 间猪人房。 | <img width="54" src="docs/rewards/gramophone.png" alt="姜饼留声机"> | **姜饼留声机**<br>Gingerbread Gramophone |
+| [**08**](https://timepandaeric.github.io/dst-finders-feast/#day-8) · **雪球桶**<br>找齐 9 个装满雪球的木桶。 | <img width="54" src="docs/rewards/hat.png" alt="节庆绒毛猫帽"> | **节庆绒毛猫帽**<br>Festive Fluff Cat Cap |
+| [**07**](https://timepandaeric.github.io/dst-finders-feast/#day-7) · **树桩里的蜘蛛**<br>检查倒木，找到蜘蛛就停。 | <img width="54" src="docs/rewards/desk.png" alt="礼尚往来制图桌"> | **礼尚往来制图桌**<br>Gift-Mapping Station |
+| [**06**](https://timepandaeric.github.io/dst-finders-feast/#day-6) · **金矿**<br>用镐子开采 12 处矿，耐久耗尽后再取。 | <img width="54" src="docs/rewards/campfire.png" alt="拐杖糖营火"> | **拐杖糖营火**<br>Candy Cane Campfire |
+| [**05**](https://timepandaeric.github.io/dst-finders-feast/#day-5) · **姜饼屋**<br>左上方有 5 间姜饼屋。每扇关着的门敲 3 下，别漏掉最左边的窄屋。 | <img width="54" src="docs/rewards/points.png" alt="600 科雷点数"> | **600 科雷点数**<br>600 Klei Points |
+| [**04**](https://timepandaeric.github.io/dst-finders-feast/#day-4) · **兔子洞**<br>让 9 只兔子缩回洞里。 | <img width="54" src="docs/rewards/brush.png" alt="节庆刷子"> | **节庆刷子**<br>Festive Brush |
+| [**03**](https://timepandaeric.github.io/dst-finders-feast/#day-3) · **高鸟蛋**<br>一次拿一枚蛋，放进空巢，共 7 枚。 | <img width="54" src="docs/rewards/boomerang.png" alt="槲寄镖"> | **槲寄镖**<br>Missiletoe |
+| [**02**](https://timepandaeric.github.io/dst-finders-feast/#day-2) · **浆果丛**<br>采摘分布在全图的 16 丛浆果。 | <img width="54" src="docs/rewards/backpack.png" alt="圣诞大礼包"> | **圣诞大礼包**<br>Yule Lug |
+| [**01**](https://timepandaeric.github.io/dst-finders-feast/#day-1) · **沙滩木箱**<br>反复敲击沙滩上的 11 个木箱。 | <img width="54" src="docs/rewards/armor.png" alt="礼品包装木甲"> | **礼品包装木甲**<br>Gift-Wrapped Wood Armor |
 
 ## 📜 每日谜语与详细攻略
 
@@ -321,7 +321,7 @@
 <details>
 <summary><strong>连续补关为什么停了？</strong></summary>
 
-出现礼盒、遇到未知卷轴或地图没有反馈时，助手会暂停。关闭礼盒，等地图加载完再点「检测」。新谜语需要等脚本适配。
+「连续补关」会等礼盒动画结束、地图恢复后自动读取下一卷。若多次读取仍是上一卷、遇到未知谜语或地图没有响应，助手会暂停。可查看「卷轴和操作记录」了解原因。
 
 </details>
 
@@ -349,7 +349,7 @@
 <details>
 <summary><strong>检测结果和地图不一致怎么办？</strong></summary>
 
-本地模拟覆盖全部已支持关卡。第 20、21 关已在活动页核对完成后的地图变化和 Klei 奖励记录。其他关卡的实页验证程度不一。第 3、6 关受临时物品的图层顺序影响，第 5、12 关很难只凭静态地图判断完成状态。第 15 关需要确认合成结果。遇到异常时可手动完成一步再点「检测」。
+本地模拟覆盖全部已支持关卡。第 20、21 关已在活动页核对完成后的地图变化和 Klei 奖励记录。其他关卡的实页验证程度不一。第 3 关会在全图查找散落的蛋，第 5 关会检查每扇门的开关状态。第 6 关会跳过已采完的矿，镐子重新出现时再拿取。第 12 关很难只凭静态地图判断完成状态。第 15 关需要确认合成结果。遇到异常时可手动完成一步再点「检测」。
 
 </details>
 
@@ -362,14 +362,28 @@
 
 ## 更新日志
 
+**1.8.7**　修复「连续补关」遇到礼盒就停止的问题。现在会等待动画结束、地图恢复并自动读取下一卷。卷轴更新较慢时会复查两次。「解当前关」仍只做一关。
+
+**1.8.6**　第 11 关会等 6 只鱼人的姿势稳定，识别不全时自动复查卷轴，仍有遗漏会列出位置。第 12 关改点熟睡猎犬的身体，避开树和旁边的猎犬。地图恢复响应后再点下一只，确认仍是同一关才放慢速度补试一次。
+
+**1.8.5**　修复第 11 关鱼人尚未起身就连续点击的问题。助手根据姿势选择点击位置，等待变化后再操作，面板显示已站直的数量。
+
+<details>
+<summary><strong>早期版本</strong></summary>
+
+**1.8.4**　修复第 10 关蜜蜂数量暂时不变就停止的问题。面板显示五个大蜂窝的蜜蜂数，助手等数量稳定后再调整，跳过已有两只的蜂窝。
+
+**1.8.3**　修复第 6 关采矿途中提示找不到镐子的问题。助手会跳过已采完的矿，看到镐子重新出现时再拿取，并显示采矿进度。
+
+**1.8.2**　修复第 5 关漏敲姜饼屋的问题。面板显示已开门数，脚本跳过已开的门，对仍关闭的门换位置补敲。
+
+**1.8.1**　修复第 3 关漏掉最后一枚高鸟蛋、直接点击空巢的问题。现在会在全图找蛋，等待拾取反馈后再放入空巢，并显示归巢进度。
+
 **1.8.0**　支持第 22 关「沃尔夫冈的训练」。单关和连续解谜都会跳过已收集的器材，识别沃尔夫冈和新礼盒。地图加载不全或点击无响应时会暂停。
 
 **1.7.0**　支持第 21 关「寻找独眼巨鹿」的中英文卷轴、单关和连续解谜。瞄准树间露出的独眼点击一次，巨鹿已现身时跳过。新增绿色礼盒识别，延长翻页等待时间，超时后提示重新检测。
 
 **1.6.1**　修复第 20 关漏识别第三种沙堡导致续建失败的问题。遇到陌生图案会跳过该位置，继续处理其他已识别的沙堆。5 座沙堡建好后单独提示核对奖励。
-
-<details>
-<summary><strong>早期版本</strong></summary>
 
 **1.6.0**　新增第 20 关中英文识别、自动拿桶、建造和沙堡计数。续建时若沙堆未变化，会尝试拿桶再建一次。地图不完整或重试仍无反馈时暂停。
 
@@ -400,7 +414,7 @@
 <details>
 <summary><strong>维护与测试</strong></summary>
 
-脚本中的 `chapters` 和 `instructions` 提供双语关卡与简要解法。核实奖励后，在 [rewards.json](site/rewards.json) 追加对应条目，将新插图放进 [docs/rewards](docs/rewards/)，在两份 README 的更新日志顶部记录新版本。用 Node.js 22 运行 `node site/build.cjs --write` 生成双语 README 和网站，`node site/build.cjs --check` 检查同步情况。推送到 `main` 后，GitHub Actions 会部署官网并同步图鉴，仅在脚本版本号升高且标签不存在时创建 Release。手动维护的内容包括更新日志和本地安装区块，其余 README 文案来自 [readme.cjs](site/readme.cjs) 和 [build.cjs](site/build.cjs)。
+脚本中的 `chapters` 和 `instructions` 提供双语关卡与简要解法。核实奖励后，在 [rewards.json](site/rewards.json) 追加对应条目，将 Klei 官方 PNG 图标放进 [docs/rewards](docs/rewards/)，并在 [sources.json](docs/rewards/sources.json) 记录图片来源，在两份 README 的更新日志顶部记录新版本。用 Node.js 22 运行 `node site/build.cjs --write` 生成双语 README 和网站，`node site/build.cjs --check` 检查同步情况。推送到 `main` 后，GitHub Actions 会部署官网并同步图鉴，仅在脚本版本号升高且标签不存在时创建 Release。手动维护的内容包括更新日志和本地安装区块，其余 README 文案来自 [readme.cjs](site/readme.cjs) 和 [build.cjs](site/build.cjs)。
 
 安装 Chrome 和 `playwright-core` 后运行以下本地测试。
 
@@ -412,6 +426,6 @@ node tests/updates.cjs
 
 </details>
 
-资料来源　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276) · [饥荒维基](https://dontstarve.huijiwiki.com/wiki/%E5%AF%BB%E5%AE%9D%E7%9B%9B%E5%AE%B4) · [Keylol](https://keylol.com/t1056982-1-1)
+资料来源　[Klei](https://github.com/kleientertainment/FindersFeastLocale) · [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3850873276)
 
 <p align="center">如果这份图鉴帮你找到了礼物，欢迎给项目点一颗 ⭐ Star。　·　<a href="https://github.com/timepandaeric/dst-finders-feast/issues">反馈问题</a></p>
