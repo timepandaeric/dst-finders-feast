@@ -196,5 +196,14 @@
     "item": ["猪人房", "Pig House"],
     "clue": ["谁的训练停了？一只带把的铃、一颗重球和一副铁块散落在地图上。", "Whose workout is on hold? Look for a bell with a handle, a heavy ball and a pair of weights joined by a bar."],
     "tip": ["先点右上草地上兔子旁的壶铃，再点沼泽右边枯树旁的深色实心球。最后在红桌布正下方的雪地与草地交界，点哑铃左端的圆头。三件各点一次，沃尔夫冈会出现在右上方的营火旁。", "Tap the kettlebell beside the rabbit in the upper-right grass, then the dark medicine ball by a bare tree on the right edge of the marsh. Below the red tablecloth, tap the left end of the dumbbell where the snow meets the grass. One tap per item brings Wolfgang to the campfire at the upper right."]
+  },
+  {
+    "day": 23,
+    "scroll": "c2aaaa55d866d992ba6ec73b92a85204b64f45f5/zh-CN/strings.po#L129-L130",
+    "icon": "fern",
+    "name": ["迷你树盆栽", "Potted Mini Tree"],
+    "item": ["蕨类盆栽", "Potted Fern"],
+    "clue": ["五支木棒插在地上，谁的宝贝能让它们亮起来？", "Five sticks stand in the ground. Whose little gadget can light them up?"],
+    "tip": ["在右下方沼泽边找到猎犬脚边的打火机。每点燃一支火把，都要回去再拿一次。上方沼泽右边有一支，左上姜饼村附近有两支，猪王附近还有两支。", "Find the lighter at the hound’s feet by the lower-right marsh. Pick it up again before each torch. There is one east of the upper marsh, two near the gingerbread village at the upper left and two near the Pig King."]
   }
 ]

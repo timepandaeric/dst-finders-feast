@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.8.7
+// @version      1.9.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 22 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–22 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 23 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–23 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.8.7';
+  const version = '1.9.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -47,7 +47,8 @@
     ['引来乌鸦', 'Attract crows', /肚子.*乌鸦.*地上散|peckish.*murder.*ground/i],
     ['建造沙堡', 'Sandcastles', /工具.*堡垒.*融化|tools.*fortresses.*rain/i],
     ['寻找独眼巨鹿', 'Find Deerclops', /鹿角.*一只眼.*藏|antlers.*one eye.*hidden/i],
-    ['沃尔夫冈的训练', 'Wolfgang’s workout', /壶铃.*实心球.*哑铃|bell,?\s+ball.*weights/i]
+    ['沃尔夫冈的训练', 'Wolfgang’s workout', /壶铃.*实心球.*哑铃|bell,?\s+ball.*weights/i],
+    ['薇洛的火把', 'Willow’s torches', /木棒.*更亮.*火苗|standing sticks.*brighter.*flicking/i]
   ];
 
   const instructions = [
@@ -73,7 +74,8 @@
     ['反复点击右侧、右下和左下的种子，直到每堆旁都有乌鸦落下。','Tap the seeds on the right, lower right and lower left until crows land beside each pile.'],
     ['拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。','Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right.'],
     ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.'],
-    ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.']
+    ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.'],
+    ['点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。','Light all 5 torches. Pick up the lighter by the lower-right hound before each one.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -101,7 +103,8 @@
     '77,59 91,83 32,87',
     '25,16.2 31.9,17 44.6,14.6 60.9,14.8 87.6,17.9',
     '93.5,54',
-    '87,28 54.7,36.9 48,57.9'
+    '87,28 54.7,36.9 48,57.9',
+    '59,22.7 7.3,30.3 12,33 34,66.7 59,71'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -230,6 +233,18 @@
     if (state.wolfgang) return say('沃尔夫冈已现身','Wolfgang found');
     return state.known ? say('器材已收集 ','Collected ') + state.collected + ' / 3' :
       say('请核对器材','Check the gear');
+  }
+  // Only these three images show unlit torches. A changed image alone
+  // cannot prove that the puzzle is finished or a gift was awarded.
+  const unlitTorch = p => ['3C63ECD8','F0D719FD','3E547FD1'].includes(p?.key);
+  function torchState(items = board()) {
+    const lighter = items.find(p => p.key === '5D4BE881' && dist(p,96.5,66.8) < 0.35);
+    const slots = locate(23,items.filter(unlitTorch));
+    return {lighter, slots, remaining:slots.filter(Boolean).length};
+  }
+  function torchSignal(state = torchState()) {
+    return state.remaining ? say('待点火把 ','Unlit torches ') + state.remaining + ' / 5' :
+      say('未发现待点火把','No unlit torches found');
   }
   // A dropped egg can be reinserted after every other sprite on the map.
   // Nests are fixed, but a loose egg can be anywhere, including over another object.
@@ -800,6 +815,42 @@
         ui('signal').textContent = workoutSignal();
       });
     }
+    async function lightTorches() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || torchState().remaining,4000),
+        '未找到待点火把，请核对地图和奖励记录。','No unlit torches found. Check the map and Klei history.');
+      // Each flame uses up one pickup. Re-read both positions after each
+      // response because the map can replace the nodes during a click.
+      // Visit every target before retrying a stale image. A flame may be
+      // a separate layer, leaving the original stick visible until the gift.
+      for (let pass=0; pass<2; pass++) {
+        for (let i=0; i<fixed.length; i++) {
+          await waitForMap();
+          if (newGift()) return;
+          if (!torchState().slots[i]) continue;
+          const ready = await waitFor(() => newGift() || (mapReady() && torchState().lighter),4000);
+          if (newGift()) return;
+          const {lighter,slots} = torchState();
+          if (!slots[i]) continue;
+          requireThat(ready && lighter,'未找到右下方的打火机，请检查地图或手动点燃一支火把后重试。',
+            'Lighter not found at the lower right. Check the map or light one torch by hand and retry.');
+          // The hound overlaps the top of the lighter.
+          await hit(lighter,say('拿起打火机','Pick up the lighter'),0.5,0.61,700);
+          await waitForMap();
+          if (newGift()) return;
+          const torch = torchState().slots[i];
+          if (!torch) continue;
+          await hit(torch,label(i),0.5,0.55,550);
+          await waitForMap();
+          const changed = await waitFor(() => newGift() || !torchState().slots[i],2000);
+          if (newGift()) return;
+          ui('signal').textContent = torchSignal();
+          requireThat(pass === 0 || changed,'第 ' + (i+1) + ' 支火把未变化，请核对打火机和网络。',
+            'Torch ' + (i+1) + ' did not change. Check the lighter and connection.');
+        }
+        if (newGift() || !torchState().remaining) return;
+      }
+    }
     async function attractCrows() {
       requireThat(fixed.every(isSeed),'未找到全部 3 堆种子，请等地图加载后重试。','Wait for all 3 seed piles to load and retry.');
       await loop(fixed.length, async i => {
@@ -857,7 +908,7 @@
       });
     }
     return async () => {
-      requireThat(n === 11 || n === 12 || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat(n === 11 || n === 12 || n === 23 || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -880,6 +931,7 @@
       else if (n === 19) await attractCrows();
       else if (n === 20) await sandcastles();
       else if (n === 22) await collectGear();
+      else if (n === 23) await lightTorches();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1138,7 +1190,7 @@
         day === 3 ? eggSignal() : day === 5 ? doorSignal() : day === 6 ? mineSignal() :
         day === 10 ? hiveSignal() : day === 11 ? mermSignal() : day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
-        evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
+        day === 23 ? torchSignal() : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
     showUpdate();

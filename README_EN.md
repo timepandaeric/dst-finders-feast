@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.8.7 · 22 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.9.0 · 23 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–22** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–23** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**23**](https://timepandaeric.github.io/dst-finders-feast/en/#day-23) · **Willow’s torches**<br>Light all 5 torches. Pick up the lighter by the lower-right hound before each one. | <img width="54" src="docs/rewards/fern.png" alt="Potted Mini Tree"> | **Potted Mini Tree**<br>Potted Fern |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.png" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/en/#day-21) · **Find Deerclops**<br>Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right. | <img width="54" src="docs/rewards/sign.png" alt="Festive Mini Sign"> | **Festive Mini Sign**<br>Mini Sign |
 | [**20**](https://timepandaeric.github.io/dst-finders-feast/en/#day-20) · **Sandcastles**<br>Pick up the red bucket at the top left, then tap the 5 sand piles along the beach from left to right. | <img width="54" src="docs/rewards/spools.png" alt="675 Spools"> | **675 Spools** |
@@ -66,6 +67,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 23　·　Willow’s torches</strong></summary>
+
+> Five sticks stand in the ground. Whose little gadget can light them up?
+
+Find the lighter at the hound’s feet by the lower-right marsh. Pick it up again before each torch. There is one east of the upper marsh, two near the gingerbread village at the upper left and two near the Pig King.
+
+**Reward**　Potted Mini Tree　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/c2aaaa55d866d992ba6ec73b92a85204b64f45f5/zh-CN/strings.po#L129-L130)
+
+</details>
 
 <details>
 <summary><strong>Day 22　·　Wolfgang’s workout</strong></summary>
@@ -362,14 +374,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.9.0** — Added day 23, Willow’s torches, in Chinese and English for both Solve and Continue. The helper picks up the lighter before each torch and shows how many unlit torches remain. The reward guide now includes the Potted Mini Tree.
+
 **1.8.7** — Fixed Continue stopping at the first gift. It now waits for the animation to finish and the map to respond, then reads the next scroll. It checks twice more if the old riddle is still showing. Solve still stops after one puzzle.
 
 **1.8.6** — Day 11 waits for all six Merm poses to settle, rechecks the scroll if any are missing and lists unresolved positions. Day 12 targets sleeping hounds clear of nearby trees and awake hounds. It waits for the map between taps and retries once at a slower pace only if the same riddle is still active.
 
-**1.8.5** — Fixed repeated taps while Merms were getting up on day 11. The helper aims according to each pose and waits for it to change. The panel shows how many Merms are upright.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.8.5** — Fixed repeated taps while Merms were getting up on day 11. The helper aims according to each pose and waits for it to change. The panel shows how many Merms are upright.
 
 **1.8.4** — Fixed a day 10 stop when the bee count stayed the same after a tap. The panel shows all five counts. The helper waits for them to settle and skips hives with two bees.
 

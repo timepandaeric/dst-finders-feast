@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.8.7 · 支持 22 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.9.0 · 支持 23 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–22 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–23 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**23**](https://timepandaeric.github.io/dst-finders-feast/#day-23) · **薇洛的火把**<br>点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。 | <img width="54" src="docs/rewards/fern.png" alt="迷你树盆栽"> | **迷你树盆栽**<br>Potted Mini Tree |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.png" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.png" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
 | [**20**](https://timepandaeric.github.io/dst-finders-feast/#day-20) · **建造沙堡**<br>拿起左上角的红色沙桶，从左到右点击海滩上的 5 处沙堆。 | <img width="54" src="docs/rewards/spools.png" alt="675 线轴"> | **675 线轴**<br>675 Spools |
@@ -66,6 +67,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 23 关　·　薇洛的火把</strong></summary>
+
+> 五支木棒插在地上，谁的宝贝能让它们亮起来？
+
+在右下方沼泽边找到猎犬脚边的打火机。每点燃一支火把，都要回去再拿一次。上方沼泽右边有一支，左上姜饼村附近有两支，猪王附近还有两支。
+
+**奖励**　迷你树盆栽（蕨类盆栽皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/c2aaaa55d866d992ba6ec73b92a85204b64f45f5/zh-CN/strings.po#L129-L130)
+
+</details>
 
 <details>
 <summary><strong>第 22 关　·　沃尔夫冈的训练</strong></summary>
@@ -362,14 +374,16 @@
 
 ## 更新日志
 
+**1.9.0**　支持第 23 关「薇洛的火把」的中英文卷轴、单关解谜和连续补关。每点燃一支火把前重新拿取打火机，面板显示仍待点燃的数量。奖励图鉴新增迷你树盆栽。
+
 **1.8.7**　修复「连续补关」遇到礼盒就停止的问题。现在会等待动画结束、地图恢复并自动读取下一卷。卷轴更新较慢时会复查两次。「解当前关」仍只做一关。
 
 **1.8.6**　第 11 关会等 6 只鱼人的姿势稳定，识别不全时自动复查卷轴，仍有遗漏会列出位置。第 12 关改点熟睡猎犬的身体，避开树和旁边的猎犬。地图恢复响应后再点下一只，确认仍是同一关才放慢速度补试一次。
 
-**1.8.5**　修复第 11 关鱼人尚未起身就连续点击的问题。助手根据姿势选择点击位置，等待变化后再操作，面板显示已站直的数量。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.8.5**　修复第 11 关鱼人尚未起身就连续点击的问题。助手根据姿势选择点击位置，等待变化后再操作，面板显示已站直的数量。
 
 **1.8.4**　修复第 10 关蜜蜂数量暂时不变就停止的问题。面板显示五个大蜂窝的蜜蜂数，助手等数量稳定后再调整，跳过已有两只的蜂窝。
 
