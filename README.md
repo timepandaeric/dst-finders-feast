@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.9.0 · 支持 23 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.10.0 · 支持 24 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–23 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–24 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**24**](https://timepandaeric.github.io/dst-finders-feast/#day-24) · **追踪野鹅**<br>从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。 | <img width="54" src="docs/rewards/saddle.png" alt="猛冲者鞍具"> | **猛冲者鞍具**<br>Dasher Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/#day-23) · **薇洛的火把**<br>点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。 | <img width="54" src="docs/rewards/fern.png" alt="迷你树盆栽"> | **迷你树盆栽**<br>Potted Mini Tree |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.png" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.png" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
@@ -67,6 +68,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 24 关　·　追踪野鹅</strong></summary>
+
+> 一只野鹅到处跑，要找到它多少次，它才肯落地？
+
+沿沃尔夫冈上方的土路找，野鹅就藏在针叶树之间。点一下它的头，等它换地方，再到新位置找它。累计找到 6 次即可。
+
+**奖励**　猛冲者鞍具（闪亮鞍具皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/1f61613b7d9625901e22e550e684be652d1b5bcb/zh-CN/strings.po#L134-L135)
+
+</details>
 
 <details>
 <summary><strong>第 23 关　·　薇洛的火把</strong></summary>
@@ -374,14 +386,16 @@
 
 ## 更新日志
 
+**1.10.0**　支持第 24 关「追踪野鹅」的中英文卷轴、单关解谜和连续补关。助手会跟着野鹅换位置，中途也能从当前位置继续。奖励图鉴新增猛冲者鞍具。
+
 **1.9.0**　支持第 23 关「薇洛的火把」的中英文卷轴、单关解谜和连续补关。每点燃一支火把前重新拿取打火机，面板显示仍待点燃的数量。奖励图鉴新增迷你树盆栽。
 
 **1.8.7**　修复「连续补关」遇到礼盒就停止的问题。现在会等待动画结束、地图恢复并自动读取下一卷。卷轴更新较慢时会复查两次。「解当前关」仍只做一关。
 
-**1.8.6**　第 11 关会等 6 只鱼人的姿势稳定，识别不全时自动复查卷轴，仍有遗漏会列出位置。第 12 关改点熟睡猎犬的身体，避开树和旁边的猎犬。地图恢复响应后再点下一只，确认仍是同一关才放慢速度补试一次。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.8.6**　第 11 关会等 6 只鱼人的姿势稳定，识别不全时自动复查卷轴，仍有遗漏会列出位置。第 12 关改点熟睡猎犬的身体，避开树和旁边的猎犬。地图恢复响应后再点下一只，确认仍是同一关才放慢速度补试一次。
 
 **1.8.5**　修复第 11 关鱼人尚未起身就连续点击的问题。助手根据姿势选择点击位置，等待变化后再操作，面板显示已站直的数量。
 
