@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.10.0
+// @version      1.10.1
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with the first 24 Finder's Feast puzzles.
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.10.0';
+  const version = '1.10.1';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -251,10 +251,45 @@
   }
   function goose(items = board()) {
     // Only the first spot is fixed. A repaint may replace the sprite entirely.
-    const known = items.filter(p => p.key === 'E65B8A7B');
+    const known = items.filter(p => p.key === 'E65B8A7B' || p.key === '0DFA9B9C');
     const candidates = known.length ? known :
       items.filter(p => Math.abs(p.w - 4.6625) < 0.01 && Math.abs(p.h - 3.6875) < 0.01);
     return candidates.length === 1 ? candidates[0] : null;
+  }
+  async function goosePoint(target, retry) {
+    // The image box travels with the bird, but its head moves inside that box.
+    const [head,body] = target.key === '0DFA9B9C' ? [[0.715,0.24],[0.65,0.73]] :
+      [[0.51,0.26],[0.51,0.71]];
+    const aim = retry ? body : head;
+    const src = target.el.style.backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+    if (!src || new URL(src,location.href).origin !== location.origin) return aim;
+    const image = new Image();
+    image.src = src;
+    if (!await waitFor(() => image.complete,2000) || !image.naturalWidth) return aim;
+    // Sample a small alpha mask. Prefer a solid neighbourhood so that rounding
+    // the click to a whole screen pixel at low zoom still hits the sprite.
+    const canvas = document.createElement('canvas');
+    const w = canvas.width = 94, h = canvas.height = 74;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return aim;
+    let pixels;
+    try {
+      ctx.drawImage(image,0,0,w,h);
+      pixels = ctx.getImageData(0,0,w,h).data;
+    } catch { return aim; }
+    let best = aim, score = -Infinity;
+    for (let y=3; y<h-3; y++) for (let x=3; x<w-3; x++) {
+      const i = y*w+x;
+      if (pixels[i*4+3] < 220) continue;
+      let solid = 0;
+      for (let dy=-3; dy<=3; dy++) for (let dx=-3; dx<=3; dx++) {
+        if (pixels[(i+dy*w+dx)*4+3] > 200) solid++;
+      }
+      const fx = (x+0.5)/w, fy = (y+0.5)/h;
+      const rank = solid - 24*Math.hypot(fx-aim[0],fy-aim[1]);
+      if (rank > score) { score = rank; best = [fx,fy]; }
+    }
+    return best;
   }
   // A dropped egg can be reinserted after every other sprite on the map.
   // Nests are fixed, but a loose egg can be anywhere, including over another object.
@@ -826,14 +861,14 @@
       });
     }
     async function chaseGoose() {
-      let previous, retry = false, finds = 0;
-      while (finds < 6 && !newGift()) {
+      let previous, retried = false, spots = 0, repaints = 0;
+      while (!newGift()) {
         await waitForMap();
         let target, since;
         const ready = await waitFor(() => {
           if (newGift()) return true;
           const p = mapReady() && goose();
-          if (!p || !target || dist(p,target.x,target.y) > 0.05) since = performance.now();
+          if (!p || !target || p.key !== target.key || dist(p,target.x,target.y) > 0.05) since = performance.now();
           target = p;
           return p && performance.now() - since >= 300;
         },4000);
@@ -841,17 +876,21 @@
         // Disappearance alone cannot confirm a win. Re-read the scroll after a partial chase.
         if (!ready && previous && !target) return;
         requireThat(ready,'无法确认野鹅的位置，已暂停。','Cannot locate the Weregoose. Paused.');
-        if (previous && dist(target,previous.x,previous.y) > 0.05) {
-          finds++;
-          retry = false;
-          if (finds === 6) return;
-        } else if (previous) {
-          if (retry) return;
-          retry = true;
+        const retry = !!previous && dist(target,previous.x,previous.y) <= 0.05;
+        if (retry ? retried : spots === 6) return;
+        const [x,y] = await goosePoint(target,retry);
+        if (newGift()) return;
+        // Loading the mask can outlast a redraw. Never click stale coordinates.
+        const live = mapReady() && goose();
+        if (!live || live.key !== target.key || dist(live,target.x,target.y) > 0.05) {
+          requireThat(++repaints <= 3,'野鹅位置尚未稳定，已暂停。','Weregoose is still moving. Paused.');
+          continue;
         }
-        // The middle is transparent. Aim at the eye, then try the wing once if unchanged.
-        await hit(target,title(n),0.51,retry ? 0.71 : 0.26,420);
-        previous = target;
+        if (!retry) spots++;
+        retried = retry;
+        note(say('野鹅','Weregoose') + ' · ' + live.x + '%, ' + live.y + '%' + (retry ? say(' · 重试',' · Retry') : ''));
+        await hit(live,title(n),x,y,420);
+        previous = live;
         await waitFor(() => {
           if (newGift()) return true;
           const p = goose();

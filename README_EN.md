@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.10.0 · 24 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.10.1 · 24 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -386,14 +386,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.10.1** — Fixed a day 24 stall when the Weregoose changed poses and clicks landed on transparent pixels. The helper now aims at the visible bird each time and can resume where the chase stopped.
+
 **1.10.0** — Added day 24, Wild goose chase, to Solve and Continue in both languages. The helper follows the Weregoose as it moves and can resume a chase partway through. The reward guide now includes the Dasher Saddle.
 
 **1.9.0** — Added day 23, Willow’s torches, in Chinese and English for both Solve and Continue. The helper picks up the lighter before each torch and shows how many unlit torches remain. The reward guide now includes the Potted Mini Tree.
 
-**1.8.7** — Fixed Continue stopping at the first gift. It now waits for the animation to finish and the map to respond, then reads the next scroll. It checks twice more if the old riddle is still showing. Solve still stops after one puzzle.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.8.7** — Fixed Continue stopping at the first gift. It now waits for the animation to finish and the map to respond, then reads the next scroll. It checks twice more if the old riddle is still showing. Solve still stops after one puzzle.
 
 **1.8.6** — Day 11 waits for all six Merm poses to settle, rechecks the scroll if any are missing and lists unresolved positions. Day 12 targets sleeping hounds clear of nearby trees and awake hounds. It waits for the map between taps and retries once at a slower pace only if the same riddle is still active.
 

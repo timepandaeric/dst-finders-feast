@@ -76,10 +76,13 @@ function fixture({anchors,hints,zh}) {
     });
   }
   window.results=[]; window.actions=[];
-  // Only the first position comes from the live map. Vary the rest to test tracking.
+  // Two observed poses plus synthetic hit regions for other positions.
+  const poses=[[0.51,0.26],[0.715,0.24],[0.25,0.45],[0.65,0.65],[0.32,0.28],[0.76,0.44]];
   function placeGoose(options) {
-    const spot = [anchors[24][0],[11,51],[80,25],[66,80],[17,16],[32,60],[71,57]][count];
-    const bird=item(spot,options.changed && count ? 'BEAD1234' : 'E65B8A7B','target');
+    const spot = [anchors[24][0],[47.4,69.4],[80,25],[66,80],[17,16],[32,60],[71,57]][count];
+    const key=options.poses && count ? (count===1 ? '0DFA9B9C' : 'FADE000'+count) :
+      options.changed && count ? 'BEAD1234' : 'E65B8A7B';
+    const bird=item(spot,key,'target');
     bird.style.width='4.6625%'; bird.style.height='3.6875%';
     bird.index=count;
     bird.options=options;
@@ -467,7 +470,8 @@ function fixture({anchors,hints,zh}) {
       if (box.style.pointerEvents==='none') throw Error('Clicked a moving goose');
       const r=el.getBoundingClientRect(), options=el.options;
       const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-      if (Math.abs(x-0.51)>0.05 || Math.abs(y-(options.wing ? 0.71 : 0.26))>0.06) return;
+      const [cx,cy]=options.poses ? poses[count] : [0.51,options.wing ? 0.71 : 0.26];
+      if (Math.abs(x-cx)>0.05 || Math.abs(y-cy)>0.06) return;
       box.style.pointerEvents='none';
       el.remove();
       original(()=>{
@@ -1154,6 +1158,32 @@ function fixture({anchors,hints,zh}) {
     await page.evaluate(()=>{setup(24,{found:4,wing:true,changed:true});window.reward=true;});
     assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),birdActions([4,4,5,5]));
+    await init();
+    await page.evaluate(()=>{setup(24,{found:1,poses:true});window.reward=true;});
+    // The saved pose is off-centre. Simulate unavailable image data for it,
+    // then provide different transparent masks on each subsequent move.
+    await page.route('**/static/FADE000*',route=>{
+      const [cx,cy]=[[25,45],[65,65],[32,28],[76,44]][Number(route.request().url().slice(-1))-2];
+      return route.fulfill({contentType:'image/svg+xml',body:
+        `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="${cx}" cy="${cy}" r="7"/></svg>`});
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([1,2,3,4,5]));
+    // Repaint the target while the previous pose's image is still loading.
+    await init();
+    await page.evaluate(()=>{setup(24,{found:1,poses:true});window.reward=true;});
+    let repaint=true;
+    await page.route('**/static/0DFA9B9C',async route=>{
+      if (repaint) {
+        repaint=false;
+        await page.evaluate(()=>setup(24,{found:2,poses:true}));
+      }
+      await route.abort();
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([2,3,4,5]));
+    await page.unroute('**/static/0DFA9B9C');
+    await page.unroute('**/static/FADE000*');
     for (const options of [{missing:true},{duplicate:true}]) {
       await init();
       await page.evaluate(opts=>setup(24,opts),options);
