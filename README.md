@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.10.1 · 支持 24 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.11.0 · 支持 25 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–24 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–25 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**25**](https://timepandaeric.github.io/dst-finders-feast/#day-25) · **褐色树丛里的幽灵**<br>先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。 | <img width="54" src="docs/rewards/points.png" alt="1200 科雷点数"> | **1200 科雷点数**<br>1,200 Klei Points |
 | [**24**](https://timepandaeric.github.io/dst-finders-feast/#day-24) · **追踪野鹅**<br>从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。 | <img width="54" src="docs/rewards/saddle.png" alt="猛冲者鞍具"> | **猛冲者鞍具**<br>Dasher Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/#day-23) · **薇洛的火把**<br>点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。 | <img width="54" src="docs/rewards/fern.png" alt="迷你树盆栽"> | **迷你树盆栽**<br>Potted Mini Tree |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.png" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
@@ -68,6 +69,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 25 关　·　褐色树丛里的幽灵</strong></summary>
+
+> 褐色树丛里藏着一个幽灵。带上几把斧头，能让它现身吗？
+
+第一把斧头在地图左侧的猎犬旁。拿起斧头，到左上角海滩边砍一棵褐色树。先砍前排，露出后排的树。每砍一棵就重新找一把斧头，直到砍完 6 棵。
+
+**奖励**　1200 科雷点数　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/cbafa9140219c678998290b4983df3e50c190d66/zh-CN/strings.po#L139-L140)
+
+</details>
 
 <details>
 <summary><strong>第 24 关　·　追踪野鹅</strong></summary>
@@ -386,14 +398,16 @@
 
 ## 更新日志
 
+**1.11.0**　新增第 25 关「褐色树丛里的幽灵」，支持中英文卷轴、单关解谜和连续补关。助手会逐棵寻找斧头，跳过已砍的树，并显示剩余棵数。
+
 **1.10.1**　修复第 24 关野鹅换姿势后点到透明区域、追踪中断的问题。助手会按当前姿势重新选择点击位置，可从停下的地方继续。
 
 **1.10.0**　支持第 24 关「追踪野鹅」的中英文卷轴、单关解谜和连续补关。助手会跟着野鹅换位置，中途也能从当前位置继续。奖励图鉴新增猛冲者鞍具。
 
-**1.9.0**　支持第 23 关「薇洛的火把」的中英文卷轴、单关解谜和连续补关。每点燃一支火把前重新拿取打火机，面板显示仍待点燃的数量。奖励图鉴新增迷你树盆栽。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.9.0**　支持第 23 关「薇洛的火把」的中英文卷轴、单关解谜和连续补关。每点燃一支火把前重新拿取打火机，面板显示仍待点燃的数量。奖励图鉴新增迷你树盆栽。
 
 **1.8.7**　修复「连续补关」遇到礼盒就停止的问题。现在会等待动画结束、地图恢复并自动读取下一卷。卷轴更新较慢时会复查两次。「解当前关」仍只做一关。
 

@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.10.1
+// @version      1.11.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 24 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–24 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 25 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–25 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.10.1';
+  const version = '1.11.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -49,7 +49,8 @@
     ['寻找独眼巨鹿', 'Find Deerclops', /鹿角.*一只眼.*藏|antlers.*one eye.*hidden/i],
     ['沃尔夫冈的训练', 'Wolfgang’s workout', /壶铃.*实心球.*哑铃|bell,?\s+ball.*weights/i],
     ['薇洛的火把', 'Willow’s torches', /木棒.*更亮.*火苗|standing sticks.*brighter.*flicking/i],
-    ['追踪野鹅', 'Wild goose chase', /野鹅.*换地方.*六回|wildest.*chases.*six findings/i]
+    ['追踪野鹅', 'Wild goose chase', /野鹅.*换地方.*六回|wildest.*chases.*six findings/i],
+    ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i]
   ];
 
   const instructions = [
@@ -77,7 +78,8 @@
     ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.'],
     ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.'],
     ['点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。','Light all 5 torches. Pick up the lighter by the lower-right hound before each one.'],
-    ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.']
+    ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.'],
+    ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -107,7 +109,8 @@
     '93.5,54',
     '87,28 54.7,36.9 48,57.9',
     '59,22.7 7.3,30.3 12,33 34,66.7 59,71',
-    '61.1,18.2'
+    '61.1,18.2',
+    '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -249,6 +252,20 @@
     return state.remaining ? say('待点火把 ','Unlit torches ') + state.remaining + ' / 5' :
       say('未发现待点火把','No unlit torches found');
   }
+  function groveState(items = board()) {
+    // The first two trees obscure the ones behind them. Ignore stumps and scenery.
+    const trees = locate(25,items.filter(p => p.key === '7556D61F'));
+    const axes = items.filter(p => p.key === '3F54EECD');
+    if (!axes.length) {
+      const matches = items.filter(p => Math.abs(p.w-2.8625)<0.01 && Math.abs(p.h-0.975)<0.01);
+      if (matches.length === 1) axes.push(matches[0]);
+    }
+    return {trees, axe:axes[0], remaining:trees.filter(Boolean).length};
+  }
+  function groveSignal(state = groveState()) {
+    return state.remaining ? say('待砍褐色树 ','Brown trees left ') + state.remaining + ' / 6' :
+      say('未发现待砍的树','No standing brown trees found');
+  }
   function goose(items = board()) {
     // Only the first spot is fixed. A repaint may replace the sprite entirely.
     const known = items.filter(p => p.key === 'E65B8A7B' || p.key === '0DFA9B9C');
@@ -260,7 +277,9 @@
     // The image box travels with the bird, but its head moves inside that box.
     const [head,body] = target.key === '0DFA9B9C' ? [[0.715,0.24],[0.65,0.73]] :
       [[0.51,0.26],[0.51,0.71]];
-    const aim = retry ? body : head;
+    return solidPoint(target,retry ? body : head);
+  }
+  async function solidPoint(target,aim) {
     const src = target.el.style.backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
     if (!src || new URL(src,location.href).origin !== location.origin) return aim;
     const image = new Image();
@@ -898,6 +917,44 @@
         },3200);
       }
     }
+    async function clearGrove() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || groveState().remaining,3500),
+        '未找到左上角的褐色树，请核对地图和奖励记录。','No brown trees found. Check the map and rewards.');
+      for (let i=0; i<fixed.length && !newGift(); i++) {
+        for (let attempt=0; attempt<2; attempt++) {
+          await waitForMap();
+          if (newGift() || !groveState().trees[i]) break;
+          // An axe may already be in hand when resuming. Give a new one time to appear.
+          await waitFor(() => newGift() || (mapReady() && groveState().axe),3000);
+          if (newGift()) return;
+          const {axe,trees} = groveState();
+          if (!trees[i]) break;
+          if (axe) {
+            const point = await solidPoint(axe,attempt ? [0.58,0.45] : [0.82,0.48]);
+            await waitForMap();
+            if (newGift()) return;
+            const live = groveState().axe;
+            if (live && live.key === axe.key && dist(live,axe.x,axe.y)<0.05) {
+              await hit(live,say('拿起斧头','Pick up axe'),...point,650);
+            } else continue;
+          }
+          await waitForMap();
+          if (newGift()) return;
+          const tree = groveState().trees[i];
+          if (!tree) break;
+          // Aim above the stumps and below the narrow tip of the canopy.
+          await hit(tree,label(i),0.5,attempt ? 0.38 : 0.55,500);
+          await waitForMap();
+          if (await waitFor(() => newGift() || !groveState().trees[i],3200)) break;
+        }
+        if (newGift()) return;
+        const state = groveState();
+        ui('signal').textContent = groveSignal(state);
+        requireThat(!state.trees[i],'褐色树未变化，请核对斧头后重试。','Tree unchanged. Check the axe and retry.');
+        if (!state.remaining) return;
+      }
+    }
     async function lightTorches() {
       await waitForMap();
       requireThat(await waitFor(() => newGift() || torchState().remaining,4000),
@@ -991,7 +1048,7 @@
       });
     }
     return async () => {
-      requireThat(n === 11 || n === 12 || n === 23 || n === 24 || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1016,6 +1073,7 @@
       else if (n === 22) await collectGear();
       else if (n === 23) await lightTorches();
       else if (n === 24) await chaseGoose();
+      else if (n === 25) await clearGrove();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1275,7 +1333,7 @@
         day === 10 ? hiveSignal() : day === 11 ? mermSignal() : day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
-        evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
+        day === 25 ? groveSignal() : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
     showUpdate();

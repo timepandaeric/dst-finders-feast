@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.10.1 · 24 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.11.0 · 25 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–24** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–25** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**25**](https://timepandaeric.github.io/dst-finders-feast/en/#day-25) · **Ghost in the grove**<br>Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one. | <img width="54" src="docs/rewards/points.png" alt="1,200 Klei Points"> | **1,200 Klei Points** |
 | [**24**](https://timepandaeric.github.io/dst-finders-feast/en/#day-24) · **Wild goose chase**<br>Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click. | <img width="54" src="docs/rewards/saddle.png" alt="Dasher Saddle"> | **Dasher Saddle**<br>Glossamer Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/en/#day-23) · **Willow’s torches**<br>Light all 5 torches. Pick up the lighter by the lower-right hound before each one. | <img width="54" src="docs/rewards/fern.png" alt="Potted Mini Tree"> | **Potted Mini Tree**<br>Potted Fern |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.png" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
@@ -68,6 +69,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 25　·　Ghost in the grove</strong></summary>
+
+> A ghost hides in a grove of brown trees. Can a few axes bring it into view?
+
+Find the first axe beside the hounds on the left. Use it on a brown tree by the upper-left beach. Start in front to reveal the trees behind, then find another axe for each remaining tree until all six are down.
+
+**Reward**　1,200 Klei Points　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/cbafa9140219c678998290b4983df3e50c190d66/zh-CN/strings.po#L139-L140)
+
+</details>
 
 <details>
 <summary><strong>Day 24　·　Wild goose chase</strong></summary>
@@ -386,14 +398,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.11.0** — Added day 25, Ghost in the grove, to Solve and Continue in both languages. The helper looks for an axe before each tree, skips stumps and shows how many trees remain.
+
 **1.10.1** — Fixed a day 24 stall when the Weregoose changed poses and clicks landed on transparent pixels. The helper now aims at the visible bird each time and can resume where the chase stopped.
 
 **1.10.0** — Added day 24, Wild goose chase, to Solve and Continue in both languages. The helper follows the Weregoose as it moves and can resume a chase partway through. The reward guide now includes the Dasher Saddle.
 
-**1.9.0** — Added day 23, Willow’s torches, in Chinese and English for both Solve and Continue. The helper picks up the lighter before each torch and shows how many unlit torches remain. The reward guide now includes the Potted Mini Tree.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.9.0** — Added day 23, Willow’s torches, in Chinese and English for both Solve and Continue. The helper picks up the lighter before each torch and shows how many unlit torches remain. The reward guide now includes the Potted Mini Tree.
 
 **1.8.7** — Fixed Continue stopping at the first gift. It now waits for the animation to finish and the map to respond, then reads the next scroll. It checks twice more if the old riddle is still showing. Solve still stops after one puzzle.
 

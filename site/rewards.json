@@ -214,5 +214,14 @@
     "item": ["闪亮鞍具", "Glossamer Saddle"],
     "clue": ["一只野鹅到处跑，要找到它多少次，它才肯落地？", "How many times must you find the elusive goose before it settles down?"],
     "tip": ["沿沃尔夫冈上方的土路找，野鹅就藏在针叶树之间。点一下它的头，等它换地方，再到新位置找它。累计找到 6 次即可。", "Look between the evergreens on the dirt trail above Wolfgang. Click the Weregoose’s head, wait for it to move, then find it again. You need six finds in total."]
+  },
+  {
+    "day": 25,
+    "scroll": "cbafa9140219c678998290b4983df3e50c190d66/zh-CN/strings.po#L139-L140",
+    "icon": "points",
+    "name": ["1200 科雷点数", "1,200 Klei Points"],
+    "item": ["点数", "Currency"],
+    "clue": ["褐色树丛里藏着一个幽灵。带上几把斧头，能让它现身吗？", "A ghost hides in a grove of brown trees. Can a few axes bring it into view?"],
+    "tip": ["第一把斧头在地图左侧的猎犬旁。拿起斧头，到左上角海滩边砍一棵褐色树。先砍前排，露出后排的树。每砍一棵就重新找一把斧头，直到砍完 6 棵。", "Find the first axe beside the hounds on the left. Use it on a brown tree by the upper-left beach. Start in front to reveal the trees behind, then find another axe for each remaining tree until all six are down."]
   }
 ]

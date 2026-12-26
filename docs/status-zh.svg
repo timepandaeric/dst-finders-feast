@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="466" height="26" viewBox="0 0 466 26" font-size="12" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">
   <rect x="0" y="0" width="76" height="26" rx="5" fill="#203c35"/>
-  <text x="38" y="17.5" fill="#ffe3a4">v1.10.1</text>
+  <text x="38" y="17.5" fill="#ffe3a4">v1.11.0</text>
   <rect x="82" y="0" width="94" height="26" rx="5" fill="#22604e"/>
-  <text x="129" y="17.5" fill="#ffe3a4">支持 24 关</text>
+  <text x="129" y="17.5" fill="#ffe3a4">支持 25 关</text>
   <rect x="182" y="0" width="116" height="26" rx="5" fill="#203c35"/>
   <text x="240" y="17.5" fill="#f8f5e9">Tampermonkey</text>
   <rect x="304" y="0" width="78" height="26" rx="5" fill="#203c35"/>
