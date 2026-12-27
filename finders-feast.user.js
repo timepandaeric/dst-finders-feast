@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.11.0
+// @version      1.12.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 25 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–25 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 26 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–26 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.11.0';
+  const version = '1.12.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -50,7 +50,8 @@
     ['沃尔夫冈的训练', 'Wolfgang’s workout', /壶铃.*实心球.*哑铃|bell,?\s+ball.*weights/i],
     ['薇洛的火把', 'Willow’s torches', /木棒.*更亮.*火苗|standing sticks.*brighter.*flicking/i],
     ['追踪野鹅', 'Wild goose chase', /野鹅.*换地方.*六回|wildest.*chases.*six findings/i],
-    ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i]
+    ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i],
+    ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i]
   ];
 
   const instructions = [
@@ -79,7 +80,8 @@
     ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.'],
     ['点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。','Light all 5 torches. Pick up the lighter by the lower-right hound before each one.'],
     ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.'],
-    ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.']
+    ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.'],
+    ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -110,7 +112,8 @@
     '87,28 54.7,36.9 48,57.9',
     '59,22.7 7.3,30.3 12,33 34,66.7 59,71',
     '61.1,18.2',
-    '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6'
+    '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6',
+    '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -251,6 +254,23 @@
   function torchSignal(state = torchState()) {
     return state.remaining ? say('待点火把 ','Unlit torches ') + state.remaining + ' / 5' :
       say('未发现待点火把','No unlit torches found');
+  }
+  // The legs and hands have transparent centres. Aim at the exposed metal.
+  const wxParts = [
+    ['39DEE0C7',[0.27,0.32],[0.76,0.35]], // legs
+    ['9E992277',[0.50,0.53],[0.55,0.40]], // chassis
+    ['202C3189',[0.67,0.35],[0.61,0.28]], // hand by the lower marsh
+    ['E34E617E',[0.24,0.38],[0.32,0.48]], // hand above the nest
+    ['5C521DEA',[0.43,0.45],[0.31,0.52]]  // face among the hounds
+  ];
+  function wxSlots(items = board()) {
+    return landmarks[26].map(([x,y],i) =>
+      items.find(p => p.key === wxParts[i][0] && dist(p,x,y) < 0.3));
+  }
+  function wxSignal(slots = wxSlots()) {
+    const left = slots.filter(Boolean).length;
+    return left ? say('散落零件 ','Loose parts ') + left + ' / 5' :
+      say('未发现散落零件','No loose parts found');
   }
   function groveState(items = board()) {
     // The first two trees obscure the ones behind them. Ignore stumps and scenery.
@@ -917,6 +937,38 @@
         },3200);
       }
     }
+    async function assembleWX() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || wxSlots().some(Boolean),3500),
+        '未找到 WX-78 的零件，请核对地图和奖励记录。','No WX-78 parts found. Check the map and rewards.');
+      // Re-read the original locations after each pickup. An assembled part
+      // may reappear by the fire, and a repaint can replace every map node.
+      // Retry each stage before advancing. Both hands can be fitted in either
+      // order, so revisit only loose middle pieces before tapping the head.
+      const attempts = wxParts.map(() => 0);
+      for (const stage of [[0],[1,2,3],[4]]) {
+        for (const i of [...stage,...stage]) {
+          await waitForMap();
+          if (newGift()) return;
+          const part = wxSlots()[i];
+          if (!part) continue;
+          const point = await solidPoint(part,wxParts[i][++attempts[i]]);
+          await waitForMap();
+          if (newGift()) return;
+          const live = wxSlots()[i];
+          if (!live) continue;
+          await hit(live,title(n),...point,450);
+          await waitForMap();
+          await waitFor(() => newGift() || (mapReady() && !wxSlots()[i]),2500);
+          if (newGift()) return;
+          const slots = wxSlots();
+          ui('signal').textContent = wxSignal(slots);
+          if (!slots.some(Boolean)) return;
+        }
+        const remaining = wxSlots();
+        if (stage.some(i => remaining[i])) return;
+      }
+    }
     async function clearGrove() {
       await waitForMap();
       requireThat(await waitFor(() => newGift() || groveState().remaining,3500),
@@ -1048,7 +1100,7 @@
       });
     }
     return async () => {
-      requireThat([11,12,23,24,25].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25,26].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1074,6 +1126,7 @@
       else if (n === 23) await lightTorches();
       else if (n === 24) await chaseGoose();
       else if (n === 25) await clearGrove();
+      else if (n === 26) await assembleWX();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1333,7 +1386,8 @@
         day === 10 ? hiveSignal() : day === 11 ? mermSignal() : day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
-        day === 25 ? groveSignal() : evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
+        day === 25 ? groveSignal() : day === 26 ? wxSignal() :
+        evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;
     showUpdate();

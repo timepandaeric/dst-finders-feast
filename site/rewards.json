@@ -223,5 +223,14 @@
     "item": ["点数", "Currency"],
     "clue": ["褐色树丛里藏着一个幽灵。带上几把斧头，能让它现身吗？", "A ghost hides in a grove of brown trees. Can a few axes bring it into view?"],
     "tip": ["第一把斧头在地图左侧的猎犬旁。拿起斧头，到左上角海滩边砍一棵褐色树。先砍前排，露出后排的树。每砍一棵就重新找一把斧头，直到砍完 6 棵。", "Find the first axe beside the hounds on the left. Use it on a brown tree by the upper-left beach. Start in front to reveal the trees behind, then find another axe for each remaining tree until all six are down."]
+  },
+  {
+    "day": 26,
+    "scroll": "0915f46479046ae7ec4c6be4476865adeb089bca/zh-CN/strings.po#L144-L145",
+    "icon": "war-saddle",
+    "name": ["节日王座鞍具", "Holiday Throne Saddle"],
+    "item": ["战争鞍具", "War Saddle"],
+    "clue": ["把散落的零件从下往上装好。哪两件可以交换顺序？", "Build from the ground up. Which two parts can you fit in either order?"],
+    "tip": ["先在地图中央偏右找倒插在地里的双腿。躯干在上方沼泽的左岸，两只手分别在右上方的鸟巢上方和右下方的沼泽边，先找哪只手都可以。最后在右上角的猎犬群里找露出眼睛的头部。", "Start with the legs sticking out of the ground just above and right of centre. Look for the chassis on the left bank of the upper marsh. One hand is above a nest in the northeast, the other by the lower-right marsh. Either hand can go first. Finish with the head peeking out among the hounds at the upper right."]
   }
 ]

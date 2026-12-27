@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.11.0 · 25 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.12.0 · 26 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–25** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–26** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**26**](https://timepandaeric.github.io/dst-finders-feast/en/#day-26) · **Reassemble WX-78**<br>Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first. | <img width="54" src="docs/rewards/war-saddle.png" alt="Holiday Throne Saddle"> | **Holiday Throne Saddle**<br>War Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/en/#day-25) · **Ghost in the grove**<br>Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one. | <img width="54" src="docs/rewards/points.png" alt="1,200 Klei Points"> | **1,200 Klei Points** |
 | [**24**](https://timepandaeric.github.io/dst-finders-feast/en/#day-24) · **Wild goose chase**<br>Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click. | <img width="54" src="docs/rewards/saddle.png" alt="Dasher Saddle"> | **Dasher Saddle**<br>Glossamer Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/en/#day-23) · **Willow’s torches**<br>Light all 5 torches. Pick up the lighter by the lower-right hound before each one. | <img width="54" src="docs/rewards/fern.png" alt="Potted Mini Tree"> | **Potted Mini Tree**<br>Potted Fern |
@@ -69,6 +70,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 26　·　Reassemble WX-78</strong></summary>
+
+> Build from the ground up. Which two parts can you fit in either order?
+
+Start with the legs sticking out of the ground just above and right of centre. Look for the chassis on the left bank of the upper marsh. One hand is above a nest in the northeast, the other by the lower-right marsh. Either hand can go first. Finish with the head peeking out among the hounds at the upper right.
+
+**Reward**　Holiday Throne Saddle　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/0915f46479046ae7ec4c6be4476865adeb089bca/zh-CN/strings.po#L144-L145)
+
+</details>
 
 <details>
 <summary><strong>Day 25　·　Ghost in the grove</strong></summary>
@@ -398,14 +410,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.12.0** — Added day 26, Reassemble WX-78, to Solve and Continue in both languages. The helper skips collected parts and shows how many remain on the map. The reward guide now includes the Holiday Throne Saddle.
+
 **1.11.0** — Added day 25, Ghost in the grove, to Solve and Continue in both languages. The helper looks for an axe before each tree, skips stumps and shows how many trees remain.
 
 **1.10.1** — Fixed a day 24 stall when the Weregoose changed poses and clicks landed on transparent pixels. The helper now aims at the visible bird each time and can resume where the chase stopped.
 
-**1.10.0** — Added day 24, Wild goose chase, to Solve and Continue in both languages. The helper follows the Weregoose as it moves and can resume a chase partway through. The reward guide now includes the Dasher Saddle.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.10.0** — Added day 24, Wild goose chase, to Solve and Continue in both languages. The helper follows the Weregoose as it moves and can resume a chase partway through. The reward guide now includes the Dasher Saddle.
 
 **1.9.0** — Added day 23, Willow’s torches, in Chinese and English for both Solve and Continue. The helper picks up the lighter before each torch and shows how many unlit torches remain. The reward guide now includes the Potted Mini Tree.
 
