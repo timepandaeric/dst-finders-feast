@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.13.0 · 27 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.14.0 · 28 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–27** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–28** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**28**](https://timepandaeric.github.io/dst-finders-feast/en/#day-28) · **Spider Queen**<br>Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4. | <img width="54" src="docs/rewards/beret.png" alt="Holly Berry Tammie"> | **Holly Berry Tammie**<br>Tam o’ Shanter |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/en/#day-27) · **Wes’s balloons**<br>Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats. | <img width="54" src="docs/rewards/torch.png" alt="Candy Cane Torch"> | **Candy Cane Torch**<br>Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/en/#day-26) · **Reassemble WX-78**<br>Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first. | <img width="54" src="docs/rewards/war-saddle.png" alt="Holiday Throne Saddle"> | **Holiday Throne Saddle**<br>War Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/en/#day-25) · **Ghost in the grove**<br>Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one. | <img width="54" src="docs/rewards/points.png" alt="1,200 Klei Points"> | **1,200 Klei Points** |
@@ -71,6 +72,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 28　·　Spider Queen</strong></summary>
+
+> The queen wants her brood assembled. Once you have a dozen, who gets the last tap?
+
+Find the Spider Queen and 4 white dens on the right. Count only the small spiders that come out of the dens. When you see 11, tap the queen. Starting with empty dens, tap three of them 4, 4 and 3 times. A fifth tap sends all 4 spiders back into that den.
+
+**Reward**　Holly Berry Tammie　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/7e4907eff4a5640a07d276b170233e33b22f5c63/zh-CN/strings.po#L154-L155)
+
+</details>
 
 <details>
 <summary><strong>Day 27　·　Wes’s balloons</strong></summary>
@@ -422,14 +434,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
+
 **1.13.0** — Added day 27, Wes’s balloons, to Solve and Continue in both languages. The helper checks each of the 11 balloons and skips those already floating. The reward guide now includes the Candy Cane Torch.
 
 **1.12.0** — Added day 26, Reassemble WX-78, to Solve and Continue in both languages. The helper skips collected parts and shows how many remain on the map. The reward guide now includes the Holiday Throne Saddle.
 
-**1.11.0** — Added day 25, Ghost in the grove, to Solve and Continue in both languages. The helper looks for an axe before each tree, skips stumps and shows how many trees remain.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.11.0** — Added day 25, Ghost in the grove, to Solve and Continue in both languages. The helper looks for an axe before each tree, skips stumps and shows how many trees remain.
 
 **1.10.1** — Fixed a day 24 stall when the Weregoose changed poses and clicks landed on transparent pixels. The helper now aims at the visible bird each time and can resume where the chase stopped.
 

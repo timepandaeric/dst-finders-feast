@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.13.0
+// @version      1.14.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 27 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–27 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 28 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–28 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.13.0';
+  const version = '1.14.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -52,7 +52,8 @@
     ['追踪野鹅', 'Wild goose chase', /野鹅.*换地方.*六回|wildest.*chases.*six findings/i],
     ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i],
     ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i],
-    ['韦斯的气球', 'Wes’s balloons', /泄了气.*透透气.*充太满|feeling deflated.*some air.*overfill/i]
+    ['韦斯的气球', 'Wes’s balloons', /泄了气.*透透气.*充太满|feeling deflated.*some air.*overfill/i],
+    ['蜘蛛女王', 'Spider Queen', /女王陛下.*一打孩子.*本尊|monarch.*children a dozen.*select her location/i]
   ];
 
   const instructions = [
@@ -83,7 +84,8 @@
     ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.'],
     ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.'],
     ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.'],
-    ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.']
+    ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.'],
+    ['点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。','Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -116,7 +118,8 @@
     '61.1,18.2',
     '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6',
     '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8',
-    '61,16.9 97,30 9.6,34.7 28,47 91.2,51.8 29,75.8 59,84 57.3,85 86,85.4 20,90 72,91.4'
+    '61,16.9 97,30 9.6,34.7 28,47 91.2,51.8 29,75.8 59,84 57.3,85 86,85.4 20,90 72,91.4',
+    '67.6,43 74.1,38.5 77,38 80,37 76.6,43'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -176,6 +179,20 @@
   }
   function hiveSignal(state = hiveState()) {
     return state.known ? say('蜜蜂 ','Bees ') + state.counts.join(' · ') : say('请核对蜂窝','Check hives');
+  }
+  const spiderKeys = ['EFB307BA','EFB307BA','99F34074','12F29027','12FFD228'];
+  // Exclude the surrounding scenery and the day 7 spider elsewhere on the map.
+  const spiderScenery = new Set(['A3EB41CC','D3FE5E17','0AC3B47B','D22D0024','4F1899C4',
+    '92F59F5D','64FEC2E3','5A92E710','57D1977B']);
+  function spiderState(items = board()) {
+    const slots = locate(28,items.filter(p => spiderKeys.includes(p.key)));
+    const known = slots.every((p,i) => p?.key === spiderKeys[i]);
+    const children = items.filter(p => p.x > 63 && p.x < 90 && p.y > 32 && p.y < 53 &&
+      !spiderKeys.includes(p.key) && !spiderScenery.has(p.key) && onScreen(p.el));
+    return {slots,known,count:children.length};
+  }
+  function spiderSignal(state = spiderState()) {
+    return state.known ? say('小蜘蛛 ','Spiders ') + state.count + ' / 11' : say('请核对蜘蛛巢和女王','Check dens and queen');
   }
   const proneMerm = 'F4B92939';
   const seatedMerm = '886D26E1';
@@ -793,6 +810,41 @@
         unchanged[i] = state?.counts[i] === before ? unchanged[i]+1 : 0;
       }
     }
+    async function gatherSpiders() {
+      // One tap adds one spider, except that tapping a full den retracts all four.
+      // Track the total because the upper dens overlap. Four consecutive gains
+      // guarantee a full den even when starting partway through the puzzle.
+      let state, index = 0, gains = 0;
+      async function settle(before) {
+        let last, since;
+        const ready = await waitFor(() => {
+          if (newGift()) return true;
+          state = spiderState();
+          if (!mapReady() || !state.known) { last = null; return false; }
+          if (last !== state.count) { last = state.count; since = performance.now(); }
+          const delta = state.count - before;
+          return state.count <= 16 && (before === undefined || delta === 1 || delta === -4) &&
+            performance.now() - since >= 400;
+        },4200);
+        requireThat(ready, '未能核对蜘蛛巢、女王或小蜘蛛数量，请重新检测。','Could not verify the dens, queen or spider count. Scan again.');
+      }
+      await settle();
+      while (!newGift()) {
+        ui('signal').textContent = spiderSignal(state);
+        if (state.count === 11) {
+          await hit(state.slots[4],title(28),0.5,0.56);
+          return;
+        }
+        requireThat(index < 4 && clicks < 30,'小蜘蛛数量异常，已暂停。','Unexpected spider count. Paused.');
+        const before = state.count;
+        await hit(state.slots[index],say('蜘蛛巢 ','Den ') + (index+1),0.5,[0.71,0.71,0.42,0.62][index]);
+        await settle(before);
+        if (state.count < before) {
+          gains = 0;
+          if (state.count > 11) index++;
+        } else if (++gains === 4 && state.count < 11) { index++; gains = 0; }
+      }
+    }
     async function standMerms() {
       const attempts = fixed.map(() => 0);
       const misses = fixed.map(() => 0);
@@ -1177,7 +1229,7 @@
       });
     }
     return async () => {
-      requireThat([11,12,23,24,25,26,27].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25,26,27,28].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1205,6 +1257,7 @@
       else if (n === 25) await clearGrove();
       else if (n === 26) await assembleWX();
       else if (n === 27) await inflateBalloons();
+      else if (n === 28) await gatherSpiders();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1465,6 +1518,7 @@
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
         day === 25 ? groveSignal() : day === 26 ? wxSignal() : day === 27 ? balloonSignal() :
+        day === 28 ? spiderSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;

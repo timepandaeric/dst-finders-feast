@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.13.0 · 支持 27 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.14.0 · 支持 28 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–27 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–28 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**28**](https://timepandaeric.github.io/dst-finders-feast/#day-28) · **蜘蛛女王**<br>点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。 | <img width="54" src="docs/rewards/beret.png" alt="冬青果贝雷帽"> | **冬青果贝雷帽**<br>Holly Berry Tammie |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/#day-27) · **韦斯的气球**<br>给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。 | <img width="54" src="docs/rewards/torch.png" alt="拐杖糖火炬"> | **拐杖糖火炬**<br>Candy Cane Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/#day-26) · **组装 WX-78**<br>从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。 | <img width="54" src="docs/rewards/war-saddle.png" alt="节日王座鞍具"> | **节日王座鞍具**<br>Holiday Throne Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/#day-25) · **褐色树丛里的幽灵**<br>先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。 | <img width="54" src="docs/rewards/points.png" alt="1200 科雷点数"> | **1200 科雷点数**<br>1,200 Klei Points |
@@ -71,6 +72,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 28 关　·　蜘蛛女王</strong></summary>
+
+> 女王要召集孩子们。把它们凑成一打后，该点谁？
+
+在地图右侧找到蜘蛛女王和 4 个白色蜘蛛巢。只数从巢里出来的小蜘蛛，凑齐 11 只就点女王。从空巢开始，可以分别点 4、4、3 次，留一个不点。一个巢点到第 5 次，出来的 4 只会全部缩回去。
+
+**奖励**　冬青果贝雷帽（贝雷帽皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/7e4907eff4a5640a07d276b170233e33b22f5c63/zh-CN/strings.po#L154-L155)
+
+</details>
 
 <details>
 <summary><strong>第 27 关　·　韦斯的气球</strong></summary>
@@ -422,14 +434,16 @@
 
 ## 更新日志
 
+**1.14.0**　新增第 28 关「蜘蛛女王」，支持中英文卷轴、解当前关和连续补关。助手会重新清点巢外的小蜘蛛，凑齐 11 只后再点女王。奖励图鉴新增冬青果贝雷帽。
+
 **1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
 
 **1.12.0**　新增第 26 关「组装 WX-78」，支持中英文卷轴、单关解谜和连续补关。助手会跳过已收集的零件，并显示地图上还剩几件。奖励图鉴新增节日王座鞍具。
 
-**1.11.0**　新增第 25 关「褐色树丛里的幽灵」，支持中英文卷轴、单关解谜和连续补关。助手会逐棵寻找斧头，跳过已砍的树，并显示剩余棵数。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.11.0**　新增第 25 关「褐色树丛里的幽灵」，支持中英文卷轴、单关解谜和连续补关。助手会逐棵寻找斧头，跳过已砍的树，并显示剩余棵数。
 
 **1.10.1**　修复第 24 关野鹅换姿势后点到透明区域、追踪中断的问题。助手会按当前姿势重新选择点击位置，可从停下的地方继续。
 

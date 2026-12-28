@@ -241,5 +241,14 @@
     "item": ["火炬", "Torch"],
     "clue": ["地上的气球都瘪了。怎样让它们飘起来，又不把它们吹破？", "The balloons have gone flat. Can you get them all airborne without popping any?"],
     "tip": ["找到地上的 11 个红黄气球。逐个点击球身，每点一下等它变化，飘起后就换下一个。别漏掉右上角树下的一个和下方雪地里紧挨着的两个。", "Look for 11 red and yellow balloons on the ground. Tap the body and wait for it to change. As soon as it floats, move on. Check under the tree at the upper right and look for a close pair in the snow near the bottom."]
+  },
+  {
+    "day": 28,
+    "scroll": "7e4907eff4a5640a07d276b170233e33b22f5c63/zh-CN/strings.po#L154-L155",
+    "icon": "beret",
+    "name": ["冬青果贝雷帽", "Holly Berry Tammie"],
+    "item": ["贝雷帽", "Tam o’ Shanter"],
+    "clue": ["女王要召集孩子们。把它们凑成一打后，该点谁？", "The queen wants her brood assembled. Once you have a dozen, who gets the last tap?"],
+    "tip": ["在地图右侧找到蜘蛛女王和 4 个白色蜘蛛巢。只数从巢里出来的小蜘蛛，凑齐 11 只就点女王。从空巢开始，可以分别点 4、4、3 次，留一个不点。一个巢点到第 5 次，出来的 4 只会全部缩回去。", "Find the Spider Queen and 4 white dens on the right. Count only the small spiders that come out of the dens. When you see 11, tap the queen. Starting with empty dens, tap three of them 4, 4 and 3 times. A fifth tap sends all 4 spiders back into that den."]
   }
 ]
