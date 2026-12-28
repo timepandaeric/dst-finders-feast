@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.12.0
+// @version      1.13.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 26 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–26 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 27 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–27 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.12.0';
+  const version = '1.13.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -51,7 +51,8 @@
     ['薇洛的火把', 'Willow’s torches', /木棒.*更亮.*火苗|standing sticks.*brighter.*flicking/i],
     ['追踪野鹅', 'Wild goose chase', /野鹅.*换地方.*六回|wildest.*chases.*six findings/i],
     ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i],
-    ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i]
+    ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i],
+    ['韦斯的气球', 'Wes’s balloons', /泄了气.*透透气.*充太满|feeling deflated.*some air.*overfill/i]
   ];
 
   const instructions = [
@@ -81,7 +82,8 @@
     ['点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。','Light all 5 torches. Pick up the lighter by the lower-right hound before each one.'],
     ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.'],
     ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.'],
-    ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.']
+    ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.'],
+    ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -113,7 +115,8 @@
     '59,22.7 7.3,30.3 12,33 34,66.7 59,71',
     '61.1,18.2',
     '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6',
-    '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8'
+    '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8',
+    '61,16.9 97,30 9.6,34.7 28,47 91.2,51.8 29,75.8 59,84 57.3,85 86,85.4 20,90 72,91.4'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -299,23 +302,27 @@
       [[0.51,0.26],[0.51,0.71]];
     return solidPoint(target,retry ? body : head);
   }
-  async function solidPoint(target,aim) {
+  async function spriteMask(target) {
     const src = target.el.style.backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
-    if (!src || new URL(src,location.href).origin !== location.origin) return aim;
+    if (!src || new URL(src,location.href).origin !== location.origin) return null;
     const image = new Image();
     image.src = src;
-    if (!await waitFor(() => image.complete,2000) || !image.naturalWidth) return aim;
+    if (!await waitFor(() => image.complete,2000) || !image.naturalWidth) return null;
     // Sample a small alpha mask. Prefer a solid neighbourhood so that rounding
     // the click to a whole screen pixel at low zoom still hits the sprite.
     const canvas = document.createElement('canvas');
     const w = canvas.width = 94, h = canvas.height = 74;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return aim;
-    let pixels;
+    if (!ctx) return null;
     try {
       ctx.drawImage(image,0,0,w,h);
-      pixels = ctx.getImageData(0,0,w,h).data;
-    } catch { return aim; }
+      return {w,h,pixels:ctx.getImageData(0,0,w,h).data};
+    } catch { return null; }
+  }
+  async function solidPoint(target,aim) {
+    const mask = await spriteMask(target);
+    if (!mask) return aim;
+    const {w,h,pixels} = mask;
     let best = aim, score = -Infinity;
     for (let y=3; y<h-3; y++) for (let x=3; x<w-3; x++) {
       const i = y*w+x;
@@ -329,6 +336,45 @@
       if (rank > score) { score = rank; best = [fx,fy]; }
     }
     return best;
+  }
+  function balloonSlots(items = board()) {
+    // The map keeps a tall transparent box around each balloon on the ground.
+    return locate(27,items.filter(p => p.key === '62B605D0' ||
+      (Math.abs(p.w-2.3)<0.01 && Math.abs(p.h-5.2375)<0.01)));
+  }
+  const balloonPoints = new Map([['62B605D0',[0.5,0.90]]]);
+  async function balloonPoint(p) {
+    if (balloonPoints.has(p.key)) return balloonPoints.get(p.key);
+    const mask = await spriteMask(p);
+    if (!mask) return undefined;
+    // Ignore the thin string and the ground shadow. Only a broad balloon
+    // body in the lower half is safe to inflate. Never tap a raised balloon.
+    const {w,h,pixels} = mask;
+    let mass=0, moment=0;
+    const rows = [];
+    for (let y=0; y<h*0.94; y++) {
+      let run=0, width=0, centre=0;
+      for (let x=0; x<w; x++) {
+        run = pixels[(y*w+x)*4+3]>200 ? run+1 : 0;
+        if (run > width) { width=run; centre=x+1-run/2; }
+      }
+      if (width < w*0.2) continue;
+      mass += width;
+      moment += y*width;
+      rows.push({y,centre});
+    }
+    if (!mass) return undefined;
+    const mean = moment/mass;
+    const body = rows.reduce((a,b) => Math.abs(a.y-mean) <= Math.abs(b.y-mean) ? a : b);
+    const point = body.y < h*0.5 ? null : [body.centre/w,(body.y+0.5)/h];
+    balloonPoints.set(p.key,point);
+    return point;
+  }
+  function balloonSignal(slots = balloonSlots()) {
+    if (slots.some(p => p && !balloonPoints.has(p.key))) return say('气球状态待核对','Checking balloon states');
+    const ground = slots.filter(p => p && balloonPoints.get(p.key)).length;
+    return slots.some(Boolean) ? say('地面气球 ','Grounded balloons ') + ground + ' / 11' :
+      say('未发现气球','No balloons found');
   }
   // A dropped egg can be reinserted after every other sprite on the map.
   // Nests are fixed, but a loose egg can be anywhere, including over another object.
@@ -524,6 +570,11 @@
     const {text,previous} = await newest();
     readClue(text,previous);
     if (day < 0) throw new Error(scanMessage());
+    if (day === 27 && passed < day) {
+      const sprites = new Map(balloonSlots().filter(Boolean).map(p => [p.key,p]));
+      for (const part of sprites.values()) await balloonPoint(part);
+      ui('signal').textContent = balloonSignal();
+    }
   }
 
   function mapReady() {
@@ -937,6 +988,32 @@
         },3200);
       }
     }
+    async function inflateBalloons() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || balloonSlots().some(Boolean),3500),
+        '未找到气球，请核对地图和奖励记录。','No balloons found. Check the map and rewards.');
+      await loop(fixed.length,async i => {
+        for (let attempts=0; ; attempts++) {
+          await waitForMap();
+          if (newGift()) return;
+          const p = balloonSlots()[i];
+          if (!p) return;
+          const point = await balloonPoint(p);
+          await waitForMap();
+          if (newGift()) return;
+          const slots = balloonSlots();
+          ui('signal').textContent = balloonSignal(slots);
+          const live = slots[i];
+          if (!live) return;
+          if (live.key === p.key && point === null) return;
+          requireThat(point !== undefined && attempts < 12,'无法确认第 ' + (i+1) + ' 个气球的状态，已暂停以免充爆。',
+            'Cannot verify balloon ' + (i+1) + '. Paused to avoid overinflation.');
+          if (live.key !== p.key) continue;
+          await hit(live,label(i),...point,550);
+          await waitFor(() => newGift() || (mapReady() && balloonSlots()[i]?.key !== live.key),1200);
+        }
+      });
+    }
     async function assembleWX() {
       await waitForMap();
       requireThat(await waitFor(() => newGift() || wxSlots().some(Boolean),3500),
@@ -1100,7 +1177,7 @@
       });
     }
     return async () => {
-      requireThat([11,12,23,24,25,26].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25,26,27].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1127,6 +1204,7 @@
       else if (n === 24) await chaseGoose();
       else if (n === 25) await clearGrove();
       else if (n === 26) await assembleWX();
+      else if (n === 27) await inflateBalloons();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1386,7 +1464,7 @@
         day === 10 ? hiveSignal() : day === 11 ? mermSignal() : day === 17 ? treeSignal() : day === 18 ? bubbleSignal() :
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
-        day === 25 ? groveSignal() : day === 26 ? wxSignal() :
+        day === 25 ? groveSignal() : day === 26 ? wxSignal() : day === 27 ? balloonSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;

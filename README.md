@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.12.0 · 支持 26 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.13.0 · 支持 27 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–26 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–27 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**27**](https://timepandaeric.github.io/dst-finders-feast/#day-27) · **韦斯的气球**<br>给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。 | <img width="54" src="docs/rewards/torch.png" alt="拐杖糖火炬"> | **拐杖糖火炬**<br>Candy Cane Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/#day-26) · **组装 WX-78**<br>从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。 | <img width="54" src="docs/rewards/war-saddle.png" alt="节日王座鞍具"> | **节日王座鞍具**<br>Holiday Throne Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/#day-25) · **褐色树丛里的幽灵**<br>先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。 | <img width="54" src="docs/rewards/points.png" alt="1200 科雷点数"> | **1200 科雷点数**<br>1,200 Klei Points |
 | [**24**](https://timepandaeric.github.io/dst-finders-feast/#day-24) · **追踪野鹅**<br>从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。 | <img width="54" src="docs/rewards/saddle.png" alt="猛冲者鞍具"> | **猛冲者鞍具**<br>Dasher Saddle |
@@ -70,6 +71,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 27 关　·　韦斯的气球</strong></summary>
+
+> 地上的气球都瘪了。怎样让它们飘起来，又不把它们吹破？
+
+找到地上的 11 个红黄气球。逐个点击球身，每点一下等它变化，飘起后就换下一个。别漏掉右上角树下的一个和下方雪地里紧挨着的两个。
+
+**奖励**　拐杖糖火炬（火炬皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/362cc5d374969b318c8977db58173d8daf0bc7e7/zh-CN/strings.po#L149-L150)
+
+</details>
 
 <details>
 <summary><strong>第 26 关　·　组装 WX-78</strong></summary>
@@ -410,14 +422,16 @@
 
 ## 更新日志
 
+**1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
+
 **1.12.0**　新增第 26 关「组装 WX-78」，支持中英文卷轴、单关解谜和连续补关。助手会跳过已收集的零件，并显示地图上还剩几件。奖励图鉴新增节日王座鞍具。
 
 **1.11.0**　新增第 25 关「褐色树丛里的幽灵」，支持中英文卷轴、单关解谜和连续补关。助手会逐棵寻找斧头，跳过已砍的树，并显示剩余棵数。
 
-**1.10.1**　修复第 24 关野鹅换姿势后点到透明区域、追踪中断的问题。助手会按当前姿势重新选择点击位置，可从停下的地方继续。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.10.1**　修复第 24 关野鹅换姿势后点到透明区域、追踪中断的问题。助手会按当前姿势重新选择点击位置，可从停下的地方继续。
 
 **1.10.0**　支持第 24 关「追踪野鹅」的中英文卷轴、单关解谜和连续补关。助手会跟着野鹅换位置，中途也能从当前位置继续。奖励图鉴新增猛冲者鞍具。
 

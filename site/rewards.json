@@ -232,5 +232,14 @@
     "item": ["战争鞍具", "War Saddle"],
     "clue": ["把散落的零件从下往上装好。哪两件可以交换顺序？", "Build from the ground up. Which two parts can you fit in either order?"],
     "tip": ["先在地图中央偏右找倒插在地里的双腿。躯干在上方沼泽的左岸，两只手分别在右上方的鸟巢上方和右下方的沼泽边，先找哪只手都可以。最后在右上角的猎犬群里找露出眼睛的头部。", "Start with the legs sticking out of the ground just above and right of centre. Look for the chassis on the left bank of the upper marsh. One hand is above a nest in the northeast, the other by the lower-right marsh. Either hand can go first. Finish with the head peeking out among the hounds at the upper right."]
+  },
+  {
+    "day": 27,
+    "scroll": "362cc5d374969b318c8977db58173d8daf0bc7e7/zh-CN/strings.po#L149-L150",
+    "icon": "torch",
+    "name": ["拐杖糖火炬", "Candy Cane Torch"],
+    "item": ["火炬", "Torch"],
+    "clue": ["地上的气球都瘪了。怎样让它们飘起来，又不把它们吹破？", "The balloons have gone flat. Can you get them all airborne without popping any?"],
+    "tip": ["找到地上的 11 个红黄气球。逐个点击球身，每点一下等它变化，飘起后就换下一个。别漏掉右上角树下的一个和下方雪地里紧挨着的两个。", "Look for 11 red and yellow balloons on the ground. Tap the body and wait for it to change. As soon as it floats, move on. Check under the tree at the upper right and look for a close pair in the snow near the bottom."]
   }
 ]
