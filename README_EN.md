@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.14.0 · 28 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.15.0 · 29 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–28** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–29** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**29**](https://timepandaeric.github.io/dst-finders-feast/en/#day-29) · **Feed Woby**<br>Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky. | <img width="54" src="docs/rewards/winter-hat.png" alt="Festive Fir Hat"> | **Festive Fir Hat**<br>Winter Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/en/#day-28) · **Spider Queen**<br>Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4. | <img width="54" src="docs/rewards/beret.png" alt="Holly Berry Tammie"> | **Holly Berry Tammie**<br>Tam o’ Shanter |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/en/#day-27) · **Wes’s balloons**<br>Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats. | <img width="54" src="docs/rewards/torch.png" alt="Candy Cane Torch"> | **Candy Cane Torch**<br>Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/en/#day-26) · **Reassemble WX-78**<br>Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first. | <img width="54" src="docs/rewards/war-saddle.png" alt="Holiday Throne Saddle"> | **Holiday Throne Saddle**<br>War Saddle |
@@ -72,6 +73,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 29　·　Feed Woby</strong></summary>
+
+> Who’s waiting in the snow with a green pack? Which monstrous treats will help her grow?
+
+Tap Woby beside the lamp near the bottom of the map. Look for two flat strips of purple jerky, one to her left and one by a campfire in the upper-left snow. The four pieces of meat with white bones are by a gingerbread house at the upper left, near the hounds at the upper right, below Deerclops and at the lower-right edge of the snow.
+
+**Reward**　Festive Fir Hat　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/0953c943926318caeb583dcc94da28f29408c5d6/zh-CN/strings.po#L159-L160)
+
+</details>
 
 <details>
 <summary><strong>Day 28　·　Spider Queen</strong></summary>
@@ -434,14 +446,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
+
 **1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
 
 **1.13.0** — Added day 27, Wes’s balloons, to Solve and Continue in both languages. The helper checks each of the 11 balloons and skips those already floating. The reward guide now includes the Candy Cane Torch.
 
-**1.12.0** — Added day 26, Reassemble WX-78, to Solve and Continue in both languages. The helper skips collected parts and shows how many remain on the map. The reward guide now includes the Holiday Throne Saddle.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.12.0** — Added day 26, Reassemble WX-78, to Solve and Continue in both languages. The helper skips collected parts and shows how many remain on the map. The reward guide now includes the Holiday Throne Saddle.
 
 **1.11.0** — Added day 25, Ghost in the grove, to Solve and Continue in both languages. The helper looks for an axe before each tree, skips stumps and shows how many trees remain.
 

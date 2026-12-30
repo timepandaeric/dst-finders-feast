@@ -250,5 +250,14 @@
     "item": ["贝雷帽", "Tam o’ Shanter"],
     "clue": ["女王要召集孩子们。把它们凑成一打后，该点谁？", "The queen wants her brood assembled. Once you have a dozen, who gets the last tap?"],
     "tip": ["在地图右侧找到蜘蛛女王和 4 个白色蜘蛛巢。只数从巢里出来的小蜘蛛，凑齐 11 只就点女王。从空巢开始，可以分别点 4、4、3 次，留一个不点。一个巢点到第 5 次，出来的 4 只会全部缩回去。", "Find the Spider Queen and 4 white dens on the right. Count only the small spiders that come out of the dens. When you see 11, tap the queen. Starting with empty dens, tap three of them 4, 4 and 3 times. A fifth tap sends all 4 spiders back into that den."]
+  },
+  {
+    "day": 29,
+    "scroll": "0953c943926318caeb583dcc94da28f29408c5d6/zh-CN/strings.po#L159-L160",
+    "icon": "winter-hat",
+    "name": ["节庆冷杉帽", "Festive Fir Hat"],
+    "item": ["冬帽", "Winter Hat"],
+    "clue": ["谁背着绿背包在雪地里等吃的？她最爱哪种能让自己长大的零食？", "Who’s waiting in the snow with a green pack? Which monstrous treats will help her grow?"],
+    "tip": ["先点地图下方路灯旁的沃比。扁平的紫色肉干有两块，一块在她左边，另一块在左上方雪地的营火旁。再找 4 块带白骨的怪物肉，分别在左上姜饼屋前、右上猎犬旁、独眼巨鹿下方和右下雪地边缘。", "Tap Woby beside the lamp near the bottom of the map. Look for two flat strips of purple jerky, one to her left and one by a campfire in the upper-left snow. The four pieces of meat with white bones are by a gingerbread house at the upper left, near the hounds at the upper right, below Deerclops and at the lower-right edge of the snow."]
   }
 ]

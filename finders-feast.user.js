@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.14.0
+// @version      1.15.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 28 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–28 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 29 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–29 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.14.0';
+  const version = '1.15.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -53,7 +53,8 @@
     ['褐色树丛里的幽灵', 'Ghost in the grove', /刀斧.*褐色树丛.*幽灵|hatchet.*brown copse.*apparition/i],
     ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i],
     ['韦斯的气球', 'Wes’s balloons', /泄了气.*透透气.*充太满|feeling deflated.*some air.*overfill/i],
-    ['蜘蛛女王', 'Spider Queen', /女王陛下.*一打孩子.*本尊|monarch.*children a dozen.*select her location/i]
+    ['蜘蛛女王', 'Spider Queen', /女王陛下.*一打孩子.*本尊|monarch.*children a dozen.*select her location/i],
+    ['喂饱沃比', 'Feed Woby', /吓人的零嘴.*怪物大餐.*长得好大|scary snacks.*feed her.*monstrous lunch/i]
   ];
 
   const instructions = [
@@ -85,7 +86,8 @@
     ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.'],
     ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.'],
     ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.'],
-    ['点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。','Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4.']
+    ['点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。','Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4.'],
+    ['先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。','Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -119,7 +121,8 @@
     '10.9,17.1 13.2,16.8 9.3,15.8 12.5,15.9 14.1,16.4 17.3,16.6',
     '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8',
     '61,16.9 97,30 9.6,34.7 28,47 91.2,51.8 29,75.8 59,84 57.3,85 86,85.4 20,90 72,91.4',
-    '67.6,43 74.1,38.5 77,38 80,37 76.6,43'
+    '67.6,43 74.1,38.5 77,38 80,37 76.6,43',
+    '48,85.4 41.9,86.6 76,80 67.3,55.9 80.4,26 7,29 18,37'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -193,6 +196,18 @@
   }
   function spiderSignal(state = spiderState()) {
     return state.known ? say('小蜘蛛 ','Spiders ') + state.count + ' / 11' : say('请核对蜘蛛巢和女王','Check dens and queen');
+  }
+  const smallWoby = '15480BA5';
+  const monsterFood = new Set(['AD04C3A6','A9CE6348']);
+  function wobyState(items = board()) {
+    const visible = items.filter(p => (p.key === smallWoby || monsterFood.has(p.key)) && onScreen(p.el));
+    const [dog, ...food] = locate(29,visible);
+    const snacks = food.map(p => monsterFood.has(p?.key) ? p : null);
+    return {dog:dog?.key === smallWoby ? dog : null, snacks, remaining:snacks.filter(Boolean).length};
+  }
+  function wobySignal(state = wobyState()) {
+    return state.remaining ? say('剩余食物 ','Food left ') + state.remaining + ' / 6' :
+      say('未发现剩余食物','No food in sight');
   }
   const proneMerm = 'F4B92939';
   const seatedMerm = '886D26E1';
@@ -845,6 +860,34 @@
         } else if (++gains === 4 && state.count < 11) { index++; gains = 0; }
       }
     }
+    async function feedWoby() {
+      await waitForMap();
+      // Give the dog time to load. Once selected she may be off her starting spot.
+      await waitFor(() => {
+        if (newGift()) return true;
+        const {dog,remaining} = wobyState();
+        return dog && remaining === 6;
+      },1800);
+      await waitForMap();
+      if (newGift()) return;
+      const start = wobyState();
+      requireThat(start.remaining, '未找到怪物肉或肉干，请核对地图和奖励记录。','No Monster Meat or Jerky found. Check the map and Klei history.');
+      if (start.dog) await hit(start.dog,say('选择沃比','Select Woby'),0.44,0.54,700);
+      async function feed(i) {
+        await waitForMap();
+        if (newGift()) return;
+        const snack = wobyState().snacks[i];
+        if (!snack) return;
+        await hit(snack,say('喂食沃比 ','Feed Woby ') + (i+1) + '/6',0.46,0.55,550);
+        await waitFor(() => newGift() || !wobyState().snacks[i],1400);
+        if (!newGift()) ui('signal').textContent = wobySignal();
+      }
+      await loop(start.snacks.length,feed);
+      if (newGift()) return;
+      // Retry a missed portion only if other portions actually disappeared.
+      const left = wobyState().remaining;
+      if (left && left < start.remaining) await loop(start.snacks.length,feed);
+    }
     async function standMerms() {
       const attempts = fixed.map(() => 0);
       const misses = fixed.map(() => 0);
@@ -1229,7 +1272,7 @@
       });
     }
     return async () => {
-      requireThat([11,12,23,24,25,26,27,28].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25,26,27,28,29].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1258,6 +1301,7 @@
       else if (n === 26) await assembleWX();
       else if (n === 27) await inflateBalloons();
       else if (n === 28) await gatherSpiders();
+      else if (n === 29) await feedWoby();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1518,7 +1562,7 @@
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
         day === 25 ? groveSignal() : day === 26 ? wxSignal() : day === 27 ? balloonSignal() :
-        day === 28 ? spiderSignal() :
+        day === 28 ? spiderSignal() : day === 29 ? wobySignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;

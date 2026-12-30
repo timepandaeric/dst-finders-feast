@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.14.0 · 支持 28 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.15.0 · 支持 29 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–28 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–29 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**29**](https://timepandaeric.github.io/dst-finders-feast/#day-29) · **喂饱沃比**<br>先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。 | <img width="54" src="docs/rewards/winter-hat.png" alt="节庆冷杉帽"> | **节庆冷杉帽**<br>Festive Fir Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/#day-28) · **蜘蛛女王**<br>点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。 | <img width="54" src="docs/rewards/beret.png" alt="冬青果贝雷帽"> | **冬青果贝雷帽**<br>Holly Berry Tammie |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/#day-27) · **韦斯的气球**<br>给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。 | <img width="54" src="docs/rewards/torch.png" alt="拐杖糖火炬"> | **拐杖糖火炬**<br>Candy Cane Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/#day-26) · **组装 WX-78**<br>从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。 | <img width="54" src="docs/rewards/war-saddle.png" alt="节日王座鞍具"> | **节日王座鞍具**<br>Holiday Throne Saddle |
@@ -72,6 +73,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 29 关　·　喂饱沃比</strong></summary>
+
+> 谁背着绿背包在雪地里等吃的？她最爱哪种能让自己长大的零食？
+
+先点地图下方路灯旁的沃比。扁平的紫色肉干有两块，一块在她左边，另一块在左上方雪地的营火旁。再找 4 块带白骨的怪物肉，分别在左上姜饼屋前、右上猎犬旁、独眼巨鹿下方和右下雪地边缘。
+
+**奖励**　节庆冷杉帽（冬帽皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/0953c943926318caeb583dcc94da28f29408c5d6/zh-CN/strings.po#L159-L160)
+
+</details>
 
 <details>
 <summary><strong>第 28 关　·　蜘蛛女王</strong></summary>
@@ -434,14 +446,16 @@
 
 ## 更新日志
 
+**1.15.0**　新增第 29 关「喂饱沃比」，支持中英文卷轴、解当前关和连续补关。助手会先选中沃比，再逐份检查 4 块怪物肉和 2 块怪物肉干，跳过已经吃掉的食物。奖励图鉴新增节庆冷杉帽。
+
 **1.14.0**　新增第 28 关「蜘蛛女王」，支持中英文卷轴、解当前关和连续补关。助手会重新清点巢外的小蜘蛛，凑齐 11 只后再点女王。奖励图鉴新增冬青果贝雷帽。
 
 **1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
 
-**1.12.0**　新增第 26 关「组装 WX-78」，支持中英文卷轴、单关解谜和连续补关。助手会跳过已收集的零件，并显示地图上还剩几件。奖励图鉴新增节日王座鞍具。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.12.0**　新增第 26 关「组装 WX-78」，支持中英文卷轴、单关解谜和连续补关。助手会跳过已收集的零件，并显示地图上还剩几件。奖励图鉴新增节日王座鞍具。
 
 **1.11.0**　新增第 25 关「褐色树丛里的幽灵」，支持中英文卷轴、单关解谜和连续补关。助手会逐棵寻找斧头，跳过已砍的树，并显示剩余棵数。
 
