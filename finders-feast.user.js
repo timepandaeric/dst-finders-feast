@@ -2,11 +2,11 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.15.0
+// @version      1.16.0
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
-// @description  Read the newest riddle and assist with the first 29 Finder's Feast puzzles.
-// @description:zh-CN  读取最新卷轴，协助解第 1–29 关，核对通关提示。
+// @description  Read the newest riddle and assist with the first 30 Finder's Feast puzzles.
+// @description:zh-CN  读取最新卷轴，协助解第 1–30 关，核对通关提示。
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // @noframes
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.15.0';
+  const version = '1.16.0';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -54,7 +54,8 @@
     ['组装 WX-78', 'Reassemble WX-78', /说明书.*从底到顶.*两只手|instructional discovery.*bottom to top.*interchangeable hands/i],
     ['韦斯的气球', 'Wes’s balloons', /泄了气.*透透气.*充太满|feeling deflated.*some air.*overfill/i],
     ['蜘蛛女王', 'Spider Queen', /女王陛下.*一打孩子.*本尊|monarch.*children a dozen.*select her location/i],
-    ['喂饱沃比', 'Feed Woby', /吓人的零嘴.*怪物大餐.*长得好大|scary snacks.*feed her.*monstrous lunch/i]
+    ['喂饱沃比', 'Feed Woby', /吓人的零嘴.*怪物大餐.*长得好大|scary snacks.*feed her.*monstrous lunch/i],
+    ['旺达的怀表', 'Wanda’s watches', /有张脸.*齿轮.*备好工具|face with some hands.*full of gears.*have tools/i]
   ];
 
   const instructions = [
@@ -87,7 +88,8 @@
     ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.'],
     ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.'],
     ['点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。','Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4.'],
-    ['先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。','Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky.']
+    ['先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。','Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky.'],
+    ['从右侧小牛下方的工具包开始。每拿一次工具，修一块金色怀表，共 5 块。','Start with the tool roll below the calves on the right. Pick up the tools before repairing each of the 5 golden watches.']
   ];
 
   // Left/top percentages measured on the completed 4000-unit board.
@@ -122,7 +124,8 @@
     '59,41 38,25.2 92.7,64.6 73,25.6 91.5,24.8',
     '61,16.9 97,30 9.6,34.7 28,47 91.2,51.8 29,75.8 59,84 57.3,85 86,85.4 20,90 72,91.4',
     '67.6,43 74.1,38.5 77,38 80,37 76.6,43',
-    '48,85.4 41.9,86.6 76,80 67.3,55.9 80.4,26 7,29 18,37'
+    '48,85.4 41.9,86.6 76,80 67.3,55.9 80.4,26 7,29 18,37',
+    '92.3,62.7 80,92 94.4,23.9 41.6,30.7 10.1,80.4'
   ].map(row => row ? row.split(' ').map(pair => pair.split(',').map(Number)) : []);
 
   // Visual evidence from cleared locations. A changed asset alone never awards progress.
@@ -151,12 +154,12 @@
     }).filter(item => item.w && item.h && item.key);
   }
   const dist = (a, x, y) => Math.hypot(a.x - x, a.y - y);
-  function locate(day, items) {
+  function locate(day, items, tolerance = 0.44) {
     // A repaint can leave an unrelated layer at exactly the same landmark.
     const free = new Set(day === 11 ? items.filter(knownMerm) :
       day === 12 ? items.filter(p => p.key === '92F59F5D') : items);
     return landmarks[day].map(([x,y]) => {
-      let best, radius = 0.44;
+      let best, radius = tolerance;
       for (const a of free) {
         const d = dist(a,x,y);
         if (d < radius) { best = a; radius = d; }
@@ -208,6 +211,17 @@
   function wobySignal(state = wobyState()) {
     return state.remaining ? say('剩余食物 ','Food left ') + state.remaining + ' / 6' :
       say('未发现剩余食物','No food in sight');
+  }
+  function watchState(items = board()) {
+    // The two western watches can be several map units from their usual spots.
+    // Widen the search only for the exact golden watch image.
+    const slots = locate(30,items.filter(p => p.key === 'EBA6F4CF' && onScreen(p.el)),14);
+    const tools = items.find(p => p.key === 'D0748585' && onScreen(p.el));
+    return {tools,slots,remaining:slots.filter(Boolean).length};
+  }
+  function watchSignal(state = watchState()) {
+    return state.remaining ? say('待修怀表 ','Watches left ') + state.remaining + ' / 5' :
+      say('未发现待修怀表','No broken watches in sight');
   }
   const proneMerm = 'F4B92939';
   const seatedMerm = '886D26E1';
@@ -888,6 +902,41 @@
       const left = wobyState().remaining;
       if (left && left < start.remaining) await loop(start.snacks.length,feed);
     }
+    async function repairWatches() {
+      await waitForMap();
+      requireThat(await waitFor(() => newGift() || watchState().remaining,4000),
+        '未找到待修怀表，请核对地图和奖励记录。','No golden watches found. Check the map and Klei history.');
+      await loop(fixed.length,async i => {
+        for (let attempt=0; attempt<2; attempt++) {
+          await waitForMap();
+          if (newGift() || !watchState().slots[i]) return;
+          // The roll moves after a repair. On resume it can already be in hand.
+          await waitFor(() => newGift() || (mapReady() && watchState().tools),3000);
+          await waitForMap();
+          if (newGift()) return;
+          const {tools,slots} = watchState();
+          if (!slots[i]) return;
+          if (tools) {
+            await hit(tools,say('拿取修表工具','Pick up tools'),0.54,0.55,650);
+            await waitForMap();
+          }
+          if (newGift()) return;
+          const watch = watchState().slots[i];
+          if (!watch) return;
+          await hit(watch,label(i),attempt ? 0.45 : 0.55,0.56,600);
+          const changed = await waitFor(() => {
+            if (newGift()) return true;
+            if (!mapReady()) return false;
+            const next = watchState();
+            return !next.slots[i] || (tools && next.tools && dist(next.tools,tools.x,tools.y) > 0.5);
+          },3000);
+          if (newGift()) return;
+          ui('signal').textContent = watchSignal();
+          if (changed) return;
+        }
+        throw new Error(say('怀表未变化，请核对修表工具后重新检测。','Watch unchanged. Check the tools and scan again.'));
+      });
+    }
     async function standMerms() {
       const attempts = fixed.map(() => 0);
       const misses = fixed.map(() => 0);
@@ -1272,7 +1321,7 @@
       });
     }
     return async () => {
-      requireThat([11,12,23,24,25,26,27,28,29].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
+      requireThat([11,12,23,24,25,26,27,28,29,30].includes(n) || fixed.some(Boolean), '地图位置与已知布局不符，未点击。','No matching landmarks. Nothing clicked.');
       if (n === 21) {
         await waitForMap();
         const items = board();
@@ -1302,6 +1351,7 @@
       else if (n === 27) await inflateBalloons();
       else if (n === 28) await gatherSpiders();
       else if (n === 29) await feedWoby();
+      else if (n === 30) await repairWatches();
       else {
         await loop(fixed.length,async i => {
           if (done(i) || !fixed[i] || (n === 7 && board().some(a => a.key === 'C555A622'))) return;
@@ -1562,7 +1612,7 @@
         day === 19 ? crowSignal() : day === 20 ? castleSignal() : day === 21 ? deerSignal() : day === 22 ? workoutSignal() :
         day === 23 ? torchSignal() : day === 24 ? (goose() ? say('已定位野鹅','Weregoose located') : say('未定位野鹅','Weregoose not located')) :
         day === 25 ? groveSignal() : day === 26 ? wxSignal() : day === 27 ? balloonSignal() :
-        day === 28 ? spiderSignal() : day === 29 ? wobySignal() :
+        day === 28 ? spiderSignal() : day === 29 ? wobySignal() : day === 30 ? watchSignal() :
         evidence ? say('地图疑似已完成','Looks solved') : say('按卷轴进度','Scroll progress')
     };
     for (const [id,text] of Object.entries(labels)) ui(id).textContent = text;

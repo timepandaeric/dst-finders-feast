@@ -259,5 +259,14 @@
     "item": ["冬帽", "Winter Hat"],
     "clue": ["谁背着绿背包在雪地里等吃的？她最爱哪种能让自己长大的零食？", "Who’s waiting in the snow with a green pack? Which monstrous treats will help her grow?"],
     "tip": ["先点地图下方路灯旁的沃比。扁平的紫色肉干有两块，一块在她左边，另一块在左上方雪地的营火旁。再找 4 块带白骨的怪物肉，分别在左上姜饼屋前、右上猎犬旁、独眼巨鹿下方和右下雪地边缘。", "Tap Woby beside the lamp near the bottom of the map. Look for two flat strips of purple jerky, one to her left and one by a campfire in the upper-left snow. The four pieces of meat with white bones are by a gingerbread house at the upper left, near the hounds at the upper right, below Deerclops and at the lower-right edge of the snow."]
+  },
+  {
+    "day": 30,
+    "scroll": "3af0ea6cec2687a30dde0e975bd3b538789744a4/zh-CN/strings.po#L164-L165",
+    "icon": "spools",
+    "name": ["1350 线轴", "1,350 Spools"],
+    "item": ["线轴", "Currency"],
+    "clue": ["有脸有手，肚里全是齿轮。要让它重新走起来，得先找什么？", "It has a face, hands and a belly full of gears. What do you need to get it ticking again?"],
+    "tip": ["先拿右侧小牛下方的棕色工具包，再点右边的金色怀表。每修好一块，工具包就会换位置。接着在下方雪地的路灯旁、上方沼泽右岸、左侧猎犬下方和左下方猪王附近找工具，依次修好右下、右上、左上和左下的怀表。", "Pick up the brown tool roll below the calves on the right and tap the gold watch to its right. The tools move after each repair. Look by the lamps in the southern snow, on the east bank of the upper marsh, below the hounds on the left and near the Pig King in the southwest. Use them on the bottom-right, top-right, top-left and bottom-left watches, in that order."]
   }
 ]

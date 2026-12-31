@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.15.0 · 支持 29 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.16.0 · 支持 30 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–29 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–30 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**30**](https://timepandaeric.github.io/dst-finders-feast/#day-30) · **旺达的怀表**<br>从右侧小牛下方的工具包开始。每拿一次工具，修一块金色怀表，共 5 块。 | <img width="54" src="docs/rewards/spools.png" alt="1350 线轴"> | **1350 线轴**<br>1,350 Spools |
 | [**29**](https://timepandaeric.github.io/dst-finders-feast/#day-29) · **喂饱沃比**<br>先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。 | <img width="54" src="docs/rewards/winter-hat.png" alt="节庆冷杉帽"> | **节庆冷杉帽**<br>Festive Fir Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/#day-28) · **蜘蛛女王**<br>点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。 | <img width="54" src="docs/rewards/beret.png" alt="冬青果贝雷帽"> | **冬青果贝雷帽**<br>Holly Berry Tammie |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/#day-27) · **韦斯的气球**<br>给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。 | <img width="54" src="docs/rewards/torch.png" alt="拐杖糖火炬"> | **拐杖糖火炬**<br>Candy Cane Torch |
@@ -73,6 +74,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 30 关　·　旺达的怀表</strong></summary>
+
+> 有脸有手，肚里全是齿轮。要让它重新走起来，得先找什么？
+
+先拿右侧小牛下方的棕色工具包，再点右边的金色怀表。每修好一块，工具包就会换位置。接着在下方雪地的路灯旁、上方沼泽右岸、左侧猎犬下方和左下方猪王附近找工具，依次修好右下、右上、左上和左下的怀表。
+
+**奖励**　1350 线轴　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/3af0ea6cec2687a30dde0e975bd3b538789744a4/zh-CN/strings.po#L164-L165)
+
+</details>
 
 <details>
 <summary><strong>第 29 关　·　喂饱沃比</strong></summary>
@@ -446,14 +458,16 @@
 
 ## 更新日志
 
+**1.16.0**　新增第 30 关「旺达的怀表」，支持中英文卷轴、解当前关和连续补关。助手会在每次修表前重新查找工具包，并跳过已修好的怀表。奖励为 1350 线轴。
+
 **1.15.0**　新增第 29 关「喂饱沃比」，支持中英文卷轴、解当前关和连续补关。助手会先选中沃比，再逐份检查 4 块怪物肉和 2 块怪物肉干，跳过已经吃掉的食物。奖励图鉴新增节庆冷杉帽。
 
 **1.14.0**　新增第 28 关「蜘蛛女王」，支持中英文卷轴、解当前关和连续补关。助手会重新清点巢外的小蜘蛛，凑齐 11 只后再点女王。奖励图鉴新增冬青果贝雷帽。
 
-**1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
 
 **1.12.0**　新增第 26 关「组装 WX-78」，支持中英文卷轴、单关解谜和连续补关。助手会跳过已收集的零件，并显示地图上还剩几件。奖励图鉴新增节日王座鞍具。
 

@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.15.0 · 29 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.16.0 · 30 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–29** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–30** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**30**](https://timepandaeric.github.io/dst-finders-feast/en/#day-30) · **Wanda’s watches**<br>Start with the tool roll below the calves on the right. Pick up the tools before repairing each of the 5 golden watches. | <img width="54" src="docs/rewards/spools.png" alt="1,350 Spools"> | **1,350 Spools** |
 | [**29**](https://timepandaeric.github.io/dst-finders-feast/en/#day-29) · **Feed Woby**<br>Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky. | <img width="54" src="docs/rewards/winter-hat.png" alt="Festive Fir Hat"> | **Festive Fir Hat**<br>Winter Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/en/#day-28) · **Spider Queen**<br>Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4. | <img width="54" src="docs/rewards/beret.png" alt="Holly Berry Tammie"> | **Holly Berry Tammie**<br>Tam o’ Shanter |
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/en/#day-27) · **Wes’s balloons**<br>Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats. | <img width="54" src="docs/rewards/torch.png" alt="Candy Cane Torch"> | **Candy Cane Torch**<br>Torch |
@@ -73,6 +74,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 30　·　Wanda’s watches</strong></summary>
+
+> It has a face, hands and a belly full of gears. What do you need to get it ticking again?
+
+Pick up the brown tool roll below the calves on the right and tap the gold watch to its right. The tools move after each repair. Look by the lamps in the southern snow, on the east bank of the upper marsh, below the hounds on the left and near the Pig King in the southwest. Use them on the bottom-right, top-right, top-left and bottom-left watches, in that order.
+
+**Reward**　1,350 Spools　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/3af0ea6cec2687a30dde0e975bd3b538789744a4/zh-CN/strings.po#L164-L165)
+
+</details>
 
 <details>
 <summary><strong>Day 29　·　Feed Woby</strong></summary>
@@ -446,14 +458,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.16.0** — Added day 30, Wanda’s watches, to Solve and Continue in both languages. The helper locates the tools before each repair and skips watches already fixed. The reward is 1,350 Spools.
+
 **1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
 
 **1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
 
-**1.13.0** — Added day 27, Wes’s balloons, to Solve and Continue in both languages. The helper checks each of the 11 balloons and skips those already floating. The reward guide now includes the Candy Cane Torch.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.13.0** — Added day 27, Wes’s balloons, to Solve and Continue in both languages. The helper checks each of the 11 balloons and skips those already floating. The reward guide now includes the Candy Cane Torch.
 
 **1.12.0** — Added day 26, Reassemble WX-78, to Solve and Continue in both languages. The helper skips collected parts and shows how many remain on the map. The reward guide now includes the Holiday Throne Saddle.
 
