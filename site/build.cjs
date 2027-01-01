@@ -71,8 +71,8 @@ function page(i) {
      t('「连续补关」会等礼盒动画结束、地图恢复后自动读取下一卷。若多次读取仍是上一卷、遇到未知谜语或地图没有响应，助手会暂停。可查看「卷轴和操作记录」了解原因。','Continue waits for the gift animation to finish and the map to respond, then reads the next scroll. It pauses if the previous riddle persists after several checks, the new riddle is unknown or the map stops responding. See Riddle and activity for details.')],
     [t('怎样确认奖励到账？','How do I verify a reward?'),
      t('进度条依据卷轴和本次看到的新礼盒。地图上的变化只能帮助判断进度，奖励到账请查看 Klei 交易记录。助手不会读取你的交易记录。','The progress bar follows scrolls and new gifts. To confirm delivery, check your Klei transaction history. The helper does not read your transactions.')],
-    [t('新谜语什么时候能自动解？','When will the next puzzle be supported?'),
-     t('需要先核实新卷轴和地图目标。图鉴列出助手已支持的关卡。遇到未知谜语时，请先检查更新。','New scrolls and targets need to be verified first. The guide lists supported puzzles. Check for updates if a scroll is unknown.')],
+    [t('最后一关怎么确认完成？','How do I know the final puzzle is complete?'),
+     t('第 31 关拜访完 9 名冒险家后，助手看到新礼盒就会停止补关并显示「已完成全部 31 关」。如果没有看到礼盒，请查看营火旁是否还有遗漏，并在 Klei 奖励记录中核对「冬季盛宴」唱片。','After the 9 visits on day 31, the helper stops when it sees a new gift and shows “All 31 puzzles complete.” If no gift appears, check the camps for anyone you missed and look for the Winter’s Feast record in your Klei history.')],
     [t('怎样获取新版本？','How do I update?'),
      t('开启篡改猴自动更新。打开活动页时助手还会检查一次，成功结果缓存 1 小时。点「检查更新」可跳过本地缓存。发现新版后，点「立即更新」，在篡改猴中确认并刷新活动页。v1.1.0 及更早的本地版需要手动更新一次，出现两个面板时请停用旧版。','Enable automatic updates in Tampermonkey. The helper also checks on page load and caches results for one hour. Select Check updates to skip the cache, confirm in Tampermonkey and reload. Upgrade local versions up to v1.1.0 manually once. Disable any duplicate copy.')]
   ];

@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.16.0 · 支持 30 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.17.0 · 支持 31 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -36,10 +36,11 @@
 <a name="rewards"></a>
 ## 🎁 关卡与奖励图鉴
 
-已支持 **第 1–30 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
+已支持 **第 1–31 关**。点击关卡编号查看详细步骤，或在[官网搜索奖励](https://timepandaeric.github.io/dst-finders-feast/#guide)。奖励图标来自 [Klei 交易记录](https://accounts.klei.com/account/transactions)，可在该页核对到账情况。
 
 | 关卡与解法 | &nbsp;🎁&nbsp; | 通关奖励 |
 |:---|:---:|:---|
+| [**31**](https://timepandaeric.github.io/dst-finders-feast/#day-31) · **拜访冒险家**<br>拜访 5 处营火旁的 9 名冒险家。先点左上雪地的温蒂，再找其余 4 处营火旁的两人组。 | <img width="54" src="docs/rewards/record.png" alt="冬季盛宴"> | **冬季盛宴**<br>Winter's Feast |
 | [**30**](https://timepandaeric.github.io/dst-finders-feast/#day-30) · **旺达的怀表**<br>从右侧小牛下方的工具包开始。每拿一次工具，修一块金色怀表，共 5 块。 | <img width="54" src="docs/rewards/spools.png" alt="1350 线轴"> | **1350 线轴**<br>1,350 Spools |
 | [**29**](https://timepandaeric.github.io/dst-finders-feast/#day-29) · **喂饱沃比**<br>先点下方雪地里背着绿背包的沃比，再找齐 4 块怪物肉和 2 块怪物肉干。 | <img width="54" src="docs/rewards/winter-hat.png" alt="节庆冷杉帽"> | **节庆冷杉帽**<br>Festive Fir Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/#day-28) · **蜘蛛女王**<br>点击地图右侧的蜘蛛巢。凑齐 11 只小蜘蛛后，再点蜘蛛女王。每个巢最多出 4 只。 | <img width="54" src="docs/rewards/beret.png" alt="冬青果贝雷帽"> | **冬青果贝雷帽**<br>Holly Berry Tammie |
@@ -74,6 +75,17 @@
 ## 📜 每日谜语与详细攻略
 
 展开查看改写的谜面提示和操作细节。每关都附有 Klei 中英文原文。
+
+<details>
+<summary><strong>第 31 关　·　拜访冒险家</strong></summary>
+
+> 最后一位冒险家快到了。围着营火的朋友们，你都打过招呼了吗？
+
+逐个点击营火旁的 9 名冒险家。左上雪地找温蒂，上方沼泽右边找沃尔特和沃尔夫冈，蜘蛛女王旁找韦伯和 WX-78，餐桌下方找伍迪和韦斯，右下雪地边缘找旺达和薇洛。不用点营火、阿比盖尔或沃比。
+
+**奖励**　冬季盛宴（唱片皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/0d3e361f7330d63910aa0bfaa71caa84900d3592/zh-CN/strings.po#L169-L170)
+
+</details>
 
 <details>
 <summary><strong>第 30 关　·　旺达的怀表</strong></summary>
@@ -429,9 +441,9 @@
 </details>
 
 <details>
-<summary><strong>新谜语什么时候能自动解？</strong></summary>
+<summary><strong>最后一关怎么确认完成？</strong></summary>
 
-需要先核实新卷轴和地图目标。图鉴列出助手已支持的关卡。遇到未知谜语时，请先检查更新。
+第 31 关拜访完 9 名冒险家后，助手看到新礼盒就会停止补关并显示「已完成全部 31 关」。如果没有看到礼盒，请查看营火旁是否还有遗漏，并在 Klei 奖励记录中核对「冬季盛宴」唱片。
 
 </details>
 
@@ -458,14 +470,16 @@
 
 ## 更新日志
 
+**1.17.0**　新增最终关「拜访冒险家」，支持全部 31 关。助手会依次拜访 5 处营火旁的 9 名冒险家，看到最终礼盒后停止补关。奖励图鉴新增「冬季盛宴」唱片皮肤。
+
 **1.16.0**　新增第 30 关「旺达的怀表」，支持中英文卷轴、解当前关和连续补关。助手会在每次修表前重新查找工具包，并跳过已修好的怀表。奖励为 1350 线轴。
 
 **1.15.0**　新增第 29 关「喂饱沃比」，支持中英文卷轴、解当前关和连续补关。助手会先选中沃比，再逐份检查 4 块怪物肉和 2 块怪物肉干，跳过已经吃掉的食物。奖励图鉴新增节庆冷杉帽。
 
-**1.14.0**　新增第 28 关「蜘蛛女王」，支持中英文卷轴、解当前关和连续补关。助手会重新清点巢外的小蜘蛛，凑齐 11 只后再点女王。奖励图鉴新增冬青果贝雷帽。
-
 <details>
 <summary><strong>早期版本</strong></summary>
+
+**1.14.0**　新增第 28 关「蜘蛛女王」，支持中英文卷轴、解当前关和连续补关。助手会重新清点巢外的小蜘蛛，凑齐 11 只后再点女王。奖励图鉴新增冬青果贝雷帽。
 
 **1.13.0**　新增第 27 关「韦斯的气球」，支持中英文卷轴、单关解谜和连续补关。助手会逐个检查 11 个气球，只给还在地上的气球充气。奖励图鉴新增拐杖糖火炬。
 

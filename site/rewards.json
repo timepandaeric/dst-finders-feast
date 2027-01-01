@@ -268,5 +268,14 @@
     "item": ["线轴", "Currency"],
     "clue": ["有脸有手，肚里全是齿轮。要让它重新走起来，得先找什么？", "It has a face, hands and a belly full of gears. What do you need to get it ticking again?"],
     "tip": ["先拿右侧小牛下方的棕色工具包，再点右边的金色怀表。每修好一块，工具包就会换位置。接着在下方雪地的路灯旁、上方沼泽右岸、左侧猎犬下方和左下方猪王附近找工具，依次修好右下、右上、左上和左下的怀表。", "Pick up the brown tool roll below the calves on the right and tap the gold watch to its right. The tools move after each repair. Look by the lamps in the southern snow, on the east bank of the upper marsh, below the hounds on the left and near the Pig King in the southwest. Use them on the bottom-right, top-right, top-left and bottom-left watches, in that order."]
+  },
+  {
+    "day": 31,
+    "scroll": "0d3e361f7330d63910aa0bfaa71caa84900d3592/zh-CN/strings.po#L169-L170",
+    "icon": "record",
+    "name": ["冬季盛宴", "Winter's Feast"],
+    "item": ["唱片", "Record"],
+    "clue": ["最后一位冒险家快到了。围着营火的朋友们，你都打过招呼了吗？", "One last survivor is on the way. Have you said hello to everyone gathered by the fires?"],
+    "tip": ["逐个点击营火旁的 9 名冒险家。左上雪地找温蒂，上方沼泽右边找沃尔特和沃尔夫冈，蜘蛛女王旁找韦伯和 WX-78，餐桌下方找伍迪和韦斯，右下雪地边缘找旺达和薇洛。不用点营火、阿比盖尔或沃比。", "Tap each of the 9 survivors. Find Wendy in the upper-left snow, Walter and Wolfgang east of the upper marsh, Webber and WX-78 by the Spider Queen, Woodie and Wes below the feast table, and Wanda and Willow at the lower-right edge of the snow. Skip the fires, Abigail and Woby."]
   }
 ]

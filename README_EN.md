@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.16.0 · 30 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.17.0 · 31 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -36,10 +36,11 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 <a name="rewards"></a>
 ## 🎁 Daily puzzles and rewards
 
-**Days 1–30** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
+**Days 1–31** are supported. Select a day for its walkthrough or [search by reward](https://timepandaeric.github.io/dst-finders-feast/en/#guide). Reward icons come from [Klei’s transaction history](https://accounts.klei.com/account/transactions), where you can verify delivery.
 
 | Puzzle and solution | &nbsp;🎁&nbsp; | Reward |
 |:---|:---:|:---|
+| [**31**](https://timepandaeric.github.io/dst-finders-feast/en/#day-31) · **Visit the survivors**<br>Visit 9 survivors at 5 campfires. Start with Wendy in the upper-left snow, then find the 4 pairs at the other camps. | <img width="54" src="docs/rewards/record.png" alt="Winter's Feast"> | **Winter's Feast**<br>Record |
 | [**30**](https://timepandaeric.github.io/dst-finders-feast/en/#day-30) · **Wanda’s watches**<br>Start with the tool roll below the calves on the right. Pick up the tools before repairing each of the 5 golden watches. | <img width="54" src="docs/rewards/spools.png" alt="1,350 Spools"> | **1,350 Spools** |
 | [**29**](https://timepandaeric.github.io/dst-finders-feast/en/#day-29) · **Feed Woby**<br>Tap Woby, the dog with the green pack in the southern snow. Then tap all 4 pieces of Monster Meat and both pieces of Monster Jerky. | <img width="54" src="docs/rewards/winter-hat.png" alt="Festive Fir Hat"> | **Festive Fir Hat**<br>Winter Hat |
 | [**28**](https://timepandaeric.github.io/dst-finders-feast/en/#day-28) · **Spider Queen**<br>Tap the dens on the right until you see 11 small spiders, then tap the Spider Queen. Each den holds up to 4. | <img width="54" src="docs/rewards/beret.png" alt="Holly Berry Tammie"> | **Holly Berry Tammie**<br>Tam o’ Shanter |
@@ -74,6 +75,17 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 ## 📜 Riddles and walkthroughs
 
 Expand a day for a reworded clue and step-by-step advice. Each entry links to Klei’s original riddle in both languages.
+
+<details>
+<summary><strong>Day 31　·　Visit the survivors</strong></summary>
+
+> One last survivor is on the way. Have you said hello to everyone gathered by the fires?
+
+Tap each of the 9 survivors. Find Wendy in the upper-left snow, Walter and Wolfgang east of the upper marsh, Webber and WX-78 by the Spider Queen, Woodie and Wes below the feast table, and Wanda and Willow at the lower-right edge of the snow. Skip the fires, Abigail and Woby.
+
+**Reward**　Winter's Feast　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/0d3e361f7330d63910aa0bfaa71caa84900d3592/zh-CN/strings.po#L169-L170)
+
+</details>
 
 <details>
 <summary><strong>Day 30　·　Wanda’s watches</strong></summary>
@@ -429,9 +441,9 @@ The progress bar follows scrolls and new gifts. To confirm delivery, check your 
 </details>
 
 <details>
-<summary><strong>When will the next puzzle be supported?</strong></summary>
+<summary><strong>How do I know the final puzzle is complete?</strong></summary>
 
-New scrolls and targets need to be verified first. The guide lists supported puzzles. Check for updates if a scroll is unknown.
+After the 9 visits on day 31, the helper stops when it sees a new gift and shows “All 31 puzzles complete.” If no gift appears, check the camps for anyone you missed and look for the Winter’s Feast record in your Klei history.
 
 </details>
 
@@ -458,14 +470,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.17.0** — Added the final puzzle, Visit the survivors. All 31 puzzles are now supported. The helper visits 9 survivors at 5 campfires and stops when the final gift appears. Added the Winter’s Feast record skin to the reward guide.
+
 **1.16.0** — Added day 30, Wanda’s watches, to Solve and Continue in both languages. The helper locates the tools before each repair and skips watches already fixed. The reward is 1,350 Spools.
 
 **1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
 
-**1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
 
 **1.13.0** — Added day 27, Wes’s balloons, to Solve and Continue in both languages. The helper checks each of the 11 balloons and skips those already floating. The reward guide now includes the Candy Cane Torch.
 
