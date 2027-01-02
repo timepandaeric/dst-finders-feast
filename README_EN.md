@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.17.0 · 31 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.17.1 · 31 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -470,14 +470,16 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.17.1** — Fixed a stall in puzzle 27, Wes’s balloons. The helper waits for the map to update, skips floating balloons and tries another spot on the balloon if a tap has no effect.
+
 **1.17.0** — Added the final puzzle, Visit the survivors. All 31 puzzles are now supported. The helper visits 9 survivors at 5 campfires and stops when the final gift appears. Added the Winter’s Feast record skin to the reward guide.
 
 **1.16.0** — Added day 30, Wanda’s watches, to Solve and Continue in both languages. The helper locates the tools before each repair and skips watches already fixed. The reward is 1,350 Spools.
 
-**1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
-
 <details>
 <summary><strong>Older versions</strong></summary>
+
+**1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
 
 **1.14.0** — Added day 28, Spider Queen, to Solve and Continue in both languages. The helper recounts the small spiders after each tap and selects the queen when 11 are out. Added the Holly Berry Tammie to the reward guide.
 

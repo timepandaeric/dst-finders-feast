@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.17.0
+// @version      1.17.1
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with all 31 Finder's Feast puzzles.
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.17.0';
+  const version = '1.17.1';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -402,13 +402,23 @@
     }
     return best;
   }
+  const raisedBalloon = 'D650719A', balloonShadow = 'A8199B7D';
   function balloonSlots(items = board()) {
-    // The map keeps a tall transparent box around each balloon on the ground.
-    return locate(27,items.filter(p => p.key === '62B605D0' ||
-      (Math.abs(p.w-2.3)<0.01 && Math.abs(p.h-5.2375)<0.01)));
+    // The floating sprite, shadow and previous frame can share a landmark.
+    // Prefer the raised balloon regardless of insertion order.
+    const visible = items.filter(p => (p.key === '62B605D0' || p.key === raisedBalloon ||
+      (Math.abs(p.w-2.3)<0.01 && Math.abs(p.h-5.2375)<0.01)) && onScreen(p.el));
+    const raised = locate(27,visible.filter(p => p.key === raisedBalloon));
+    const others = locate(27,visible.filter(p => p.key !== balloonShadow && p.key !== raisedBalloon));
+    return raised.map((p,i) => p || others[i]);
   }
-  const balloonPoints = new Map([['62B605D0',[0.5,0.90]]]);
-  async function balloonPoint(p) {
+  // Only the bottom of the deflated sprite contains rubber. Keep alternate
+  // hits inside it even when the browser rounds to whole screen pixels.
+  const balloonPoints = new Map([
+    [raisedBalloon,null],
+    ['62B605D0',[[0.5,0.90],[0.4,0.92],[0.6,0.90],[0.5,0.86],[0.5,0.935]]]
+  ]);
+  async function balloonTargets(p) {
     if (balloonPoints.has(p.key)) return balloonPoints.get(p.key);
     const mask = await spriteMask(p);
     if (!mask) return undefined;
@@ -426,14 +436,19 @@
       if (width < w*0.2) continue;
       mass += width;
       moment += y*width;
-      rows.push({y,centre});
+      rows.push({y,centre,width});
     }
     if (!mass) return undefined;
     const mean = moment/mass;
-    const body = rows.reduce((a,b) => Math.abs(a.y-mean) <= Math.abs(b.y-mean) ? a : b);
-    const point = body.y < h*0.5 ? null : [body.centre/w,(body.y+0.5)/h];
-    balloonPoints.set(p.key,point);
-    return point;
+    const nearest = y => rows.reduce((a,b) => Math.abs(a.y-y) <= Math.abs(b.y-y) ? a : b);
+    const body = nearest(mean);
+    const point = (row,offset=0) => [(row.centre+offset*row.width)/w,(row.y+0.5)/h];
+    const targets = body.y < h*0.5 ? null : [
+      point(body),point(body,-0.16),point(body,0.16),
+      point(nearest(mean-h*0.04)),point(nearest(mean+h*0.04))
+    ];
+    balloonPoints.set(p.key,targets);
+    return targets;
   }
   function balloonSignal(slots = balloonSlots()) {
     if (slots.some(p => p && !balloonPoints.has(p.key))) return say('气球状态待核对','Checking balloon states');
@@ -640,7 +655,7 @@
     if (day < 0) throw new Error(scanMessage());
     if (day === 27 && passed < day) {
       const sprites = new Map(balloonSlots().filter(Boolean).map(p => [p.key,p]));
-      for (const part of sprites.values()) await balloonPoint(part);
+      for (const part of sprites.values()) await balloonTargets(part);
       ui('signal').textContent = balloonSignal();
     }
   }
@@ -1180,24 +1195,46 @@
       requireThat(await waitFor(() => newGift() || balloonSlots().some(Boolean),3500),
         '未找到气球，请核对地图和奖励记录。','No balloons found. Check the map and rewards.');
       await loop(fixed.length,async i => {
-        for (let attempts=0; ; attempts++) {
+        let previous, misses=0, attempts=0, unreadable=0;
+        for (;;) {
           await waitForMap();
           if (newGift()) return;
           const p = balloonSlots()[i];
           if (!p) return;
-          const point = await balloonPoint(p);
+          const targets = await balloonTargets(p);
           await waitForMap();
           if (newGift()) return;
           const slots = balloonSlots();
           ui('signal').textContent = balloonSignal(slots);
           const live = slots[i];
-          if (!live) return;
-          if (live.key === p.key && point === null) return;
-          requireThat(point !== undefined && attempts < 12,'无法确认第 ' + (i+1) + ' 个气球的状态，已暂停以免充爆。',
-            'Cannot verify balloon ' + (i+1) + '. Paused to avoid overinflation.');
-          if (live.key !== p.key) continue;
-          await hit(live,label(i),...point,550);
-          await waitFor(() => newGift() || (mapReady() && balloonSlots()[i]?.key !== live.key),1200);
+          if (live?.key !== p.key) {
+            // A layer may disappear briefly while its replacement loads.
+            await waitFor(() => newGift() || balloonSlots()[i],1200);
+            continue;
+          }
+          if (targets === null) return;
+          if (!targets) {
+            requireThat(++unreadable < 3,'无法确认第 ' + (i+1) + ' 个气球的状态，已暂停以免充爆。',
+              'Cannot verify balloon ' + (i+1) + '. Paused to avoid overinflation.');
+            await sleep(350);
+            continue;
+          }
+          unreadable=0;
+          // A redraw can replace the element without changing its image.
+          // Keep trying different spots until the frame actually changes.
+          if (live.key !== previous?.key) misses=0;
+          if (misses === targets.length && live.el !== previous.el) misses=0;
+          requireThat(misses < targets.length && attempts < 12,
+            '第 ' + (i+1) + ' 个气球多次点击无响应。请恢复网页缩放至 100% 后重试。',
+            'Balloon ' + (i+1) + ' did not respond. Reset browser zoom to 100% and retry.');
+          previous=live;
+          attempts++;
+          await hit(live,label(i),...targets[misses++],550);
+          await waitFor(() => {
+            if (newGift()) return true;
+            const next = mapReady() && balloonSlots()[i];
+            return next && next.key !== live.key;
+          },1200);
         }
       });
     }

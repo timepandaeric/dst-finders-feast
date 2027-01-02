@@ -77,6 +77,16 @@ function fixture({anchors,hints,zh}) {
   }
   window.results=[]; window.actions=[];
   function balloon(i,remaining,options) {
+    if (!remaining && options.layers) {
+      // The raised balloon and its shadow share a box. During a redraw the
+      // old ground sprite can still precede both in the DOM.
+      for (const key of ['62B605D0','A8199B7D','D650719A']) {
+        const layer=item(anchors[27][i],key,'target');
+        layer.style.width='2.3%'; layer.style.height='5.2375%';
+        Object.assign(layer,{index:i,remaining,options});
+      }
+      return;
+    }
     const key=options.unknown===i ? 'DEAD0027' : remaining===0 ? 'BADD0000' :
       remaining===1 ? 'BADD0001' : remaining===2 ? 'BADD0002' : '62B605D0';
     const el=item(anchors[27][i],key,'target');
@@ -709,11 +719,18 @@ function fixture({anchors,hints,zh}) {
       const r=el.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
       const [cx,cy]=remaining===1 ? [0.42,0.71] : remaining===2 ? [0.6,0.81] : [0.5,0.90];
+      if (options.missCentre===i && Math.abs(x-cx)<0.05) {
+        // The map may redraw the same frame even after a missed click.
+        el.remove();
+        balloon(i,remaining,options);
+        return;
+      }
       if (Math.abs(x-cx)>0.14 || Math.abs(y-cy)>0.055) return;
       box.style.pointerEvents='none';
       original(()=>{
         el.remove();
-        if (remaining>1 || !options.remove) balloon(i,remaining-1,options);
+        if (options.gap && remaining>1) original(()=>balloon(i,remaining-1,options),options.gap);
+        else if (remaining>1 || !options.remove) balloon(i,remaining-1,options);
         box.style.pointerEvents='';
         if (remaining===1 && ++count===11 && !options.stay) finish();
       },options.lag || 3);
@@ -1614,6 +1631,32 @@ function fixture({anchors,hints,zh}) {
     assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),balloonActions(inflation));
     await init();
+    // Issue #1: resume with ten balloons grounded at reduced map size.
+    const resumed=[3,3,3,3,3,3,3,3,0,3,3];
+    await page.evaluate(remaining=>{
+      setup(27,{remaining,missCentre:0,layers:true,lag:18});
+      const map=document.querySelector('#openmap');
+      map.style.width=map.style.height='1000px';
+      window.reward=true;
+    },resumed);
+    await click('scan');
+    assert.match(await control('signal').innerText(),/10 \/ 11/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),balloonActions([6,...resumed.slice(1)]));
+    await init();
+    // The panel can accept input before the next frame is inserted. The
+    // first download of that frame can fail independently of the redraw.
+    let frameRequests=0;
+    await page.route('**/static/BADD0002',route=>++frameRequests===1 ? route.abort() : route.fallback());
+    await page.evaluate(()=>{
+      setup(27,{remaining:[3,...Array(10).fill(0)],gap:12,layers:true});
+      window.reward=true;
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.ok(frameRequests>=2);
+    assert.deepEqual(await page.evaluate(()=>actions),balloonActions([3]));
+    await page.unroute('**/static/BADD0002');
+    await init();
     const partial=[0,2,0,0,1,0,1,3,0,0,0];
     await page.evaluate(remaining=>{setup(27,{remaining,remove:true});window.reward=true;},partial);
     await click('scan');
@@ -1631,9 +1674,15 @@ function fixture({anchors,hints,zh}) {
     assert.match(await click('one'),/无法确认第 1 个气球/);
     assert.equal(await page.evaluate(()=>actions.length),0);
     await init();
-    await page.evaluate(()=>{setup(27);window.freeze=true;});
-    assert.match(await click('one'),/无法确认第 1 个气球/);
-    assert.equal(await page.evaluate(()=>actions.length),12);
+    await page.evaluate(()=>{
+      setup(27);window.freeze=true;window.taps=[];
+      document.querySelector('.panel-background').addEventListener('click',e=>{
+        if (actions.length) taps.push([e.clientX,e.clientY].join(','));
+      });
+    });
+    assert.match(await click('one'),/第 1 个气球.*无响应/);
+    assert.equal(await page.evaluate(()=>new Set(taps).size),5);
+    assert.equal(await page.evaluate(()=>actions.length),5);
     await init();
     await page.evaluate(()=>{setup(27);window.breakAt=1;});
     assert.match(await click('all'),/已停止/);
