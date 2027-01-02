@@ -24,8 +24,9 @@ function fixture({anchors,hints,zh}) {
   const back = byId('arrow-left');
   const original = window.setTimeout.bind(window);
   const time = performance.now.bind(performance);
-  performance.now = () => time()*65;
-  window.setTimeout = (fn,ms) => original(fn,ms >= 60 ? 2 : ms);
+  let realTime=false;
+  performance.now = () => realTime ? time() : time()*65;
+  window.setTimeout = (fn,ms) => original(fn,!realTime && ms >= 60 ? 2 : ms);
   function item(point,key,role) {
     const el = document.createElement('div');
     el.className='dynamic-element';
@@ -108,7 +109,7 @@ function fixture({anchors,hints,zh}) {
   // Two observed poses plus synthetic hit regions for other positions.
   const poses=[[0.51,0.26],[0.715,0.24],[0.25,0.45],[0.65,0.65],[0.32,0.28],[0.76,0.44]];
   function placeGoose(options) {
-    const spot = [anchors[24][0],[47.4,69.4],[80,25],[66,80],[17,16],[32,60],[71,57]][count];
+    const spot = (options.route || [anchors[24][0],[47.4,69.4],[80,25],[66,80],[17,16],[32,60],[71,57]])[count];
     const key=options.poses && count ? (count===1 ? '0DFA9B9C' : 'FADE000'+count) :
       options.changed && count ? 'BEAD1234' : 'E65B8A7B';
     const bird=item(spot,key,'target');
@@ -129,6 +130,9 @@ function fixture({anchors,hints,zh}) {
     roll.options=options;
   }
   window.setup=(n,options={})=>{
+    // Use wall time for native animations, including those shorter than
+    // the solver's polling interval. Speeding up timers hides missed frames.
+    realTime=n===27 && options.animate;
     current=n; view=options.older ? 1 : n;
     held=!!options.held; charges=0; steps=0; count=0;
     byId('openscroll').hidden=true;byId('opengift').hidden=!options.gift;
@@ -716,9 +720,11 @@ function fixture({anchors,hints,zh}) {
       if (box.style.pointerEvents==='none') throw Error('Tapped during balloon repaint');
       const {index:i,remaining,options}=el;
       if (!remaining) throw Error('Popped a floating balloon');
+      if (el.getAnimations().some(a=>a.playState==='running')) throw Error('Tapped a bouncing balloon');
       const r=el.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-      const [cx,cy]=remaining===1 ? [0.42,0.71] : remaining===2 ? [0.6,0.81] : [0.5,0.90];
+      const [cx,cy]=options.bounce===i ? [0.5,0.90] :
+        remaining===1 ? [0.42,0.71] : remaining===2 ? [0.6,0.81] : [0.5,0.90];
       if (options.missCentre===i && Math.abs(x-cx)<0.05) {
         // The map may redraw the same frame even after a missed click.
         el.remove();
@@ -726,6 +732,18 @@ function fixture({anchors,hints,zh}) {
         return;
       }
       if (Math.abs(x-cx)>0.14 || Math.abs(y-cy)>0.055) return;
+      // The map can animate the existing deflated sprite without replacing
+      // its element or URL. Only the last tap creates the floating layers.
+      if (options.bounce===i && remaining>1) {
+        el.style.transformOrigin='50% 95%';
+        if (options.animate) el.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],32);
+        else {
+          el.style.transform='scale(1.06)';
+          original(()=>{el.style.transform='';},3);
+        }
+        el.remaining--;
+        return;
+      }
       box.style.pointerEvents='none';
       original(()=>{
         el.remove();
@@ -783,6 +801,7 @@ function fixture({anchors,hints,zh}) {
     if (current===24) {
       if (box.style.pointerEvents==='none') throw Error('Clicked a moving goose');
       const r=el.getBoundingClientRect(), options=el.options;
+      if (options.stay && count===6) return;
       const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
       const [cx,cy]=options.poses ? poses[count] : [0.51,options.wing ? 0.71 : 0.26];
       if (Math.abs(x-cx)>0.05 || Math.abs(y-cy)>0.06) return;
@@ -790,8 +809,11 @@ function fixture({anchors,hints,zh}) {
       el.remove();
       original(()=>{
         box.style.pointerEvents='';
-        if (++count===6 && !options.stay) finish();
-        else placeGoose(options);
+        if (++count===(options.route?.length || 6) && !options.stay) {
+          if (options.giftDelay) original(finish,options.giftDelay);
+          else finish();
+          if (options.persist) placeGoose(options);
+        } else placeGoose(options);
       },options.lag || 3);
       return;
     }
@@ -1486,6 +1508,45 @@ function fixture({anchors,hints,zh}) {
     assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5]));
     assert.match(await control('progress').innerText(),/24 \/ 31/);
     await init();
+    // Six observed positions from the interrupted chase, then a simulated
+    // fresh position on the same scroll before a gift is awarded.
+    const route24=[[61.1,18.2],[55.4,24.4],[58.1,33.4],[71.7,36.5],[51.3,45.3],[39.7,57.4],[71,57]];
+    await page.evaluate(route=>{
+      setup(24,{route,changed:true,lag:15});
+      const map=document.querySelector('#openmap');
+      map.style.width=map.style.height='1333px';
+      window.reward=true;
+    },route24);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5,6]));
+    assert.match(await control('progress').innerText(),/24 \/ 31/);
+    await init();
+    await page.evaluate(route=>{
+      setup(24,{route,changed:true});
+      window.animateGift=true;
+      window.breakAt=8;
+    },route24);
+    assert.match(await click('all'),/已停止/);
+    assert.deepEqual(await page.evaluate(()=>actions),[...birdActions([0,1,2,3,4,5,6]),[25,'axe',0]]);
+    assert.deepEqual(await page.evaluate(()=>results),[24]);
+    await init();
+    // A delayed gift takes precedence over an apparent seventh position.
+    await page.evaluate(()=>{setup(24,{persist:true,giftDelay:32});window.reward=true;});
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5]));
+    await init();
+    // Continual motion without a reward cannot trigger endless extensions.
+    await page.evaluate(route=>setup(24,{route:[...route,...route]}),route24);
+    assert.match(await click('one'),/没有观察到新礼盒/);
+    assert.equal(await page.evaluate(()=>actions.length),12);
+    assert.match(await control('progress').innerText(),/23 \/ 31/);
+    await init();
+    // A lingering sprite on the next scroll is no longer a target.
+    await page.evaluate(()=>setup(24,{persist:true}));
+    await click('one');
+    assert.match(await control('heading').innerText(),/25/);
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5]));
+    await init();
     await page.evaluate(()=>{setup(24,{found:4,wing:true,changed:true});window.reward=true;});
     assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),birdActions([4,4,5,5]));
@@ -1524,7 +1585,7 @@ function fixture({anchors,hints,zh}) {
     await init();
     await page.evaluate(()=>setup(24,{stay:true}));
     assert.match(await click('one'),/没有观察到新礼盒/);
-    assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5]));
+    assert.deepEqual(await page.evaluate(()=>actions),birdActions([0,1,2,3,4,5,6,6]));
     assert.match(await control('progress').innerText(),/23 \/ 31/);
     await init();
     await page.evaluate(()=>{setup(24);window.freeze=true;});
@@ -1631,6 +1692,31 @@ function fixture({anchors,hints,zh}) {
     assert.match(await click('one'),/^新礼盒已出现/);
     assert.deepEqual(await page.evaluate(()=>actions),balloonActions(inflation));
     await init();
+    const bouncing=[8,...Array(10).fill(3)];
+    await page.evaluate(remaining=>{
+      setup(27,{remaining,bounce:0,layers:true});
+      const map=document.querySelector('#openmap');
+      map.style.width=map.style.height='1000px';
+      window.reward=true;
+    },bouncing);
+    await click('scan');
+    assert.match(await control('signal').innerText(),/11 \/ 11/);
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),balloonActions(bouncing));
+    await init();
+    await page.evaluate(()=>{
+      setup(27,{remaining:[7,...Array(10).fill(0)],bounce:0,animate:true,layers:true});
+      window.reward=true;
+    });
+    assert.match(await click('one'),/^新礼盒已出现/);
+    assert.deepEqual(await page.evaluate(()=>actions),balloonActions([7]));
+    await init();
+    // Feedback alone cannot confirm a lift or allow unlimited taps.
+    await page.evaluate(()=>setup(27,{remaining:[20,...Array(10).fill(0)],bounce:0,layers:true}));
+    assert.match(await click('one'),/仍未确认飘起/);
+    assert.equal(await page.evaluate(()=>actions.length),12);
+    assert.match(await control('progress').innerText(),/26 \/ 31/);
+    await init();
     // Issue #1: resume with ten balloons grounded at reduced map size.
     const resumed=[3,3,3,3,3,3,3,3,0,3,3];
     await page.evaluate(remaining=>{
@@ -1676,6 +1762,7 @@ function fixture({anchors,hints,zh}) {
     await init();
     await page.evaluate(()=>{
       setup(27);window.freeze=true;window.taps=[];
+      document.querySelector('[data-role="target"]').style.transformOrigin='50% 95%';
       document.querySelector('.panel-background').addEventListener('click',e=>{
         if (actions.length) taps.push([e.clientX,e.clientY].join(','));
       });

@@ -2,7 +2,7 @@
 // @name         Finder's Feast · 解谜助手
 // @name:zh-CN   寻宝盛宴 · 解谜助手
 // @namespace    https://github.com/timepandaeric/dst-finders-feast
-// @version      1.17.1
+// @version      1.17.3
 // @homepageURL  https://github.com/timepandaeric/dst-finders-feast
 // @author       timepandaeric
 // @description  Read the newest riddle and assist with all 31 Finder's Feast puzzles.
@@ -19,7 +19,7 @@
   'use strict';
   const find = selector => document.querySelector(selector);
   if (window.self !== window.top || find('#feast-navigator')) return;
-  const version = '1.17.1';
+  const version = '1.17.3';
   const installURL = 'https://raw.githubusercontent.com/timepandaeric/dst-finders-feast/main/finders-feast.user.js';
 
   // Bilingual clues use pairs of distinctive fragments from Klei's locale catalog.
@@ -84,7 +84,7 @@
     ['地图右侧中部，点击牛群旁桦树间露出的独眼。','Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right.'],
     ['点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。','Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table.'],
     ['点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。','Light all 5 torches. Pick up the lighter by the lower-right hound before each one.'],
-    ['从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。','Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click.'],
+    ['从沃尔夫冈上方的小路开始。找到野鹅 6 次后，如果卷轴没变、野鹅又换了位置，就继续追。','Start on the trail above Wolfgang. After 6 finds, keep following the Weregoose if it moves again and the riddle is unchanged.'],
     ['先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。','Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one.'],
     ['从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。','Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first.'],
     ['给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。','Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats.'],
@@ -356,9 +356,9 @@
   }
   function goose(items = board()) {
     // Only the first spot is fixed. A repaint may replace the sprite entirely.
-    const known = items.filter(p => p.key === 'E65B8A7B' || p.key === '0DFA9B9C');
+    const known = items.filter(p => (p.key === 'E65B8A7B' || p.key === '0DFA9B9C') && onScreen(p.el));
     const candidates = known.length ? known :
-      items.filter(p => Math.abs(p.w - 4.6625) < 0.01 && Math.abs(p.h - 3.6875) < 0.01);
+      items.filter(p => Math.abs(p.w - 4.6625) < 0.01 && Math.abs(p.h - 3.6875) < 0.01 && onScreen(p.el));
     return candidates.length === 1 ? candidates[0] : null;
   }
   async function goosePoint(target, retry) {
@@ -711,7 +711,7 @@
       tap(p,x,y);
       clicks++;
       status(label + '  ·  ' + say('点击 ', 'Clicks ') + clicks);
-      await waitFor(newGift,pause);
+      if (pause > 0) await waitFor(newGift,pause);
     };
     const label = (i) => title(n) + '  ' + (i+1) + '/' + fixed.length;
     async function loop(limit, visit) {
@@ -1153,7 +1153,7 @@
       });
     }
     async function chaseGoose() {
-      let previous, retried = false, spots = 0, repaints = 0;
+      let previous, retried = false, spots = 0, repaints = 0, extended = false;
       while (!newGift()) {
         await waitForMap();
         let target, since;
@@ -1169,7 +1169,17 @@
         if (!ready && previous && !target) return;
         requireThat(ready,'无法确认野鹅的位置，已暂停。','Cannot locate the Weregoose. Paused.');
         const retry = !!previous && dist(target,previous.x,previous.y) <= 0.05;
-        if (retry ? retried : spots === 6) return;
+        if (retry && retried) return;
+        // Six positions can include the starting spot. If the goose moves
+        // again, allow one more bounded chase only on the same riddle.
+        if (!retry && spots >= 6) {
+          if (extended || await waitFor(newGift,2800)) return;
+          if (identify((await newest()).text) !== 24) return;
+          extended = true;
+          spots = 0;
+          note(say('仍是第 24 关，继续追踪野鹅。','Still on day 24. Continuing the chase.'));
+          continue; // Reacquire the sprite after closing the scroll.
+        }
         const [x,y] = await goosePoint(target,retry);
         if (newGift()) return;
         // Loading the mask can outlast a redraw. Never click stale coordinates.
@@ -1188,6 +1198,32 @@
           const p = goose();
           return !p || dist(p,previous.x,previous.y) > 0.05;
         },3200);
+      }
+    }
+    async function pumpBalloon(live,i,point) {
+      // A successful pump can animate the same sprite without changing its
+      // URL. Watch only this tap, not a transform-origin left by an old one.
+      let moved = false;
+      const motion = new MutationObserver(() => { moved = true; });
+      motion.observe(live.el,{attributes:true,attributeFilter:['style','class']});
+      try {
+        const start = performance.now();
+        await hit(live,label(i),...point,0);
+        const settled = await waitFor(() => {
+          if (newGift()) return true;
+          const playing = live.el.getAnimations().some(a =>
+            a.playState === 'running' && a.effect?.getComputedTiming().endTime < Infinity);
+          if (playing) moved = true;
+          const elapsed = performance.now()-start;
+          if (!mapReady() || elapsed < 400) return false;
+          const next = balloonSlots()[i];
+          if (!next) return elapsed >= 1750;
+          return next.key !== live.key || (!playing && (moved || elapsed >= 1750));
+        },6500);
+        requireThat(settled,'气球动画尚未结束，已暂停以免充爆。','Balloon still moving. Paused to avoid overinflation.');
+        return moved;
+      } finally {
+        motion.disconnect();
       }
     }
     async function inflateBalloons() {
@@ -1220,21 +1256,20 @@
             continue;
           }
           unreadable=0;
-          // A redraw can replace the element without changing its image.
-          // Keep trying different spots until the frame actually changes.
+          // An animation permits another pump but cannot prove a lift.
           if (live.key !== previous?.key) misses=0;
           if (misses === targets.length && live.el !== previous.el) misses=0;
-          requireThat(misses < targets.length && attempts < 12,
-            '第 ' + (i+1) + ' 个气球多次点击无响应。请恢复网页缩放至 100% 后重试。',
-            'Balloon ' + (i+1) + ' did not respond. Reset browser zoom to 100% and retry.');
+          requireThat(misses < targets.length,
+            '第 ' + (i+1) + ' 个气球多次点击无响应。请检查地图后重试。',
+            'Balloon ' + (i+1) + ' did not respond. Check the map and retry.');
+          requireThat(attempts < 12,
+            '第 ' + (i+1) + ' 个气球仍未确认飘起，已暂停以免充爆。',
+            'Balloon ' + (i+1) + ' has not visibly lifted. Paused to avoid overinflation.');
           previous=live;
           attempts++;
-          await hit(live,label(i),...targets[misses++],550);
-          await waitFor(() => {
-            if (newGift()) return true;
-            const next = mapReady() && balloonSlots()[i];
-            return next && next.key !== live.key;
-          },1200);
+          const moved = await pumpBalloon(live,i,targets[misses]);
+          misses = moved ? 0 : misses+1;
+          if (moved && !newGift()) note(label(i) + say(' · 充气动画',' · Inflation animation'));
         }
       });
     }

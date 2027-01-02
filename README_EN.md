@@ -7,7 +7,7 @@
   <a href="README.md">简体中文</a>　·　English
 </p>
 <p align="center">
-  <img src="docs/status-en.svg" alt="v1.17.1 · 31 puzzles · Tampermonkey · Auto-update · 中文 / EN">
+  <img src="docs/status-en.svg" alt="v1.17.3 · 31 puzzles · Tampermonkey · Auto-update · 中文 / EN">
 </p>
 <p align="center">
   An unofficial Don’t Starve Together userscript. Solve a puzzle, catch up on missed days or play by hand with the guide.
@@ -47,7 +47,7 @@ Use **Scan** to read the newest scroll and check progress. Choose **Solve** for 
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/en/#day-27) · **Wes’s balloons**<br>Inflate all 11 balloons on the ground. Each takes a different number of taps. Stop when it floats. | <img width="54" src="docs/rewards/torch.png" alt="Candy Cane Torch"> | **Candy Cane Torch**<br>Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/en/#day-26) · **Reassemble WX-78**<br>Assemble WX-78 from the bottom up. Start with the legs and finish with the head. Either hand can go first. | <img width="54" src="docs/rewards/war-saddle.png" alt="Holiday Throne Saddle"> | **Holiday Throne Saddle**<br>War Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/en/#day-25) · **Ghost in the grove**<br>Pick up the axe near the hounds on the left. Chop the 6 brown trees at the upper left, using a fresh axe for each one. | <img width="54" src="docs/rewards/points.png" alt="1,200 Klei Points"> | **1,200 Klei Points** |
-| [**24**](https://timepandaeric.github.io/dst-finders-feast/en/#day-24) · **Wild goose chase**<br>Start on the trail above Wolfgang. Find the Weregoose 6 times, following it to a new spot after each click. | <img width="54" src="docs/rewards/saddle.png" alt="Dasher Saddle"> | **Dasher Saddle**<br>Glossamer Saddle |
+| [**24**](https://timepandaeric.github.io/dst-finders-feast/en/#day-24) · **Wild goose chase**<br>Start on the trail above Wolfgang. After 6 finds, keep following the Weregoose if it moves again and the riddle is unchanged. | <img width="54" src="docs/rewards/saddle.png" alt="Dasher Saddle"> | **Dasher Saddle**<br>Glossamer Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/en/#day-23) · **Willow’s torches**<br>Light all 5 torches. Pick up the lighter by the lower-right hound before each one. | <img width="54" src="docs/rewards/fern.png" alt="Potted Mini Tree"> | **Potted Mini Tree**<br>Potted Fern |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/en/#day-22) · **Wolfgang’s workout**<br>Tap the kettlebell at the top right, the medicine ball at the right edge of the marsh and the dumbbell below the table. | <img width="54" src="docs/rewards/pighouse.png" alt="Giant Gingerbread Pig House"> | **Giant Gingerbread Pig House**<br>Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/en/#day-21) · **Find Deerclops**<br>Tap the eye peeking out between the birchnut trees beside the Beefalo on the middle right. | <img width="54" src="docs/rewards/sign.png" alt="Festive Mini Sign"> | **Festive Mini Sign**<br>Mini Sign |
@@ -158,7 +158,7 @@ Find the first axe beside the hounds on the left. Use it on a brown tree by the 
 
 > How many times must you find the elusive goose before it settles down?
 
-Look between the evergreens on the dirt trail above Wolfgang. Click the Weregoose’s head, wait for it to move, then find it again. You need six finds in total.
+Look between the evergreens on the dirt trail above Wolfgang. Click the Weregoose’s head and wait for it to move. If it moves again after 6 spots and the riddle is unchanged, follow it until a gift or the next scroll appears.
 
 **Reward**　Dasher Saddle　·　[Original riddle](https://github.com/kleientertainment/FindersFeastLocale/blob/1f61613b7d9625901e22e550e684be652d1b5bcb/zh-CN/strings.po#L134-L135)
 
@@ -470,14 +470,18 @@ Panel position, language and version checks are stored locally. Update checks re
 
 ## Changelog
 
+**1.17.3** — Fixed a false “did not respond” warning in puzzle 27, Wes’s balloons. The helper now waits for the inflation animation to finish and checks whether the balloon has lifted, even when the image stays the same. This release also fixes an early stop at the sixth spot in puzzle 24, Wild goose chase.
+
+**1.17.2** — Fixed an early stop after 6 spots in puzzle 24, Wild goose chase. If the Weregoose moves again, the helper checks for a gift and confirms the riddle is still active before continuing.
+
 **1.17.1** — Fixed a stall in puzzle 27, Wes’s balloons. The helper waits for the map to update, skips floating balloons and tries another spot on the balloon if a tap has no effect.
+
+<details>
+<summary><strong>Older versions</strong></summary>
 
 **1.17.0** — Added the final puzzle, Visit the survivors. All 31 puzzles are now supported. The helper visits 9 survivors at 5 campfires and stops when the final gift appears. Added the Winter’s Feast record skin to the reward guide.
 
 **1.16.0** — Added day 30, Wanda’s watches, to Solve and Continue in both languages. The helper locates the tools before each repair and skips watches already fixed. The reward is 1,350 Spools.
-
-<details>
-<summary><strong>Older versions</strong></summary>
 
 **1.15.0** — Added day 29, Feed Woby, to Solve and Continue in both languages. The helper selects Woby and checks all 4 pieces of Monster Meat and 2 pieces of Monster Jerky, skipping food she has already eaten. Added the Festive Fir Hat to the reward guide.
 

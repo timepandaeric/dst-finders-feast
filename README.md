@@ -7,7 +7,7 @@
   简体中文　·　<a href="README_EN.md">English</a>
 </p>
 <p align="center">
-  <img src="docs/status-zh.svg" alt="v1.17.1 · 支持 31 关 · Tampermonkey · 自动更新 · 中文 / EN">
+  <img src="docs/status-zh.svg" alt="v1.17.3 · 支持 31 关 · Tampermonkey · 自动更新 · 中文 / EN">
 </p>
 <p align="center">
   《饥荒联机版》非官方自动解谜脚本。支持连续补关，也可以查图鉴手动解谜。
@@ -47,7 +47,7 @@
 | [**27**](https://timepandaeric.github.io/dst-finders-feast/#day-27) · **韦斯的气球**<br>给地上的 11 个气球充气。每个需要的次数不同，气球一飘起来就停手。 | <img width="54" src="docs/rewards/torch.png" alt="拐杖糖火炬"> | **拐杖糖火炬**<br>Candy Cane Torch |
 | [**26**](https://timepandaeric.github.io/dst-finders-feast/#day-26) · **组装 WX-78**<br>从下往上组装 WX-78。先找双腿，最后找头部，两只手的顺序可以互换。 | <img width="54" src="docs/rewards/war-saddle.png" alt="节日王座鞍具"> | **节日王座鞍具**<br>Holiday Throne Saddle |
 | [**25**](https://timepandaeric.github.io/dst-finders-feast/#day-25) · **褐色树丛里的幽灵**<br>先拿左侧猎犬旁的斧头，再砍左上角的褐色树。每棵树用一把斧头，共 6 棵。 | <img width="54" src="docs/rewards/points.png" alt="1200 科雷点数"> | **1200 科雷点数**<br>1,200 Klei Points |
-| [**24**](https://timepandaeric.github.io/dst-finders-feast/#day-24) · **追踪野鹅**<br>从沃尔夫冈上方的小路开始。野鹅每次都会换位置，一共要找到它 6 次。 | <img width="54" src="docs/rewards/saddle.png" alt="猛冲者鞍具"> | **猛冲者鞍具**<br>Dasher Saddle |
+| [**24**](https://timepandaeric.github.io/dst-finders-feast/#day-24) · **追踪野鹅**<br>从沃尔夫冈上方的小路开始。找到野鹅 6 次后，如果卷轴没变、野鹅又换了位置，就继续追。 | <img width="54" src="docs/rewards/saddle.png" alt="猛冲者鞍具"> | **猛冲者鞍具**<br>Dasher Saddle |
 | [**23**](https://timepandaeric.github.io/dst-finders-feast/#day-23) · **薇洛的火把**<br>点燃 5 支火把。每点一支前，先拿右下方猎犬旁的打火机。 | <img width="54" src="docs/rewards/fern.png" alt="迷你树盆栽"> | **迷你树盆栽**<br>Potted Mini Tree |
 | [**22**](https://timepandaeric.github.io/dst-finders-feast/#day-22) · **沃尔夫冈的训练**<br>点右上草地的壶铃、沼泽右缘的实心球，再点餐桌下方雪地边的哑铃。 | <img width="54" src="docs/rewards/pighouse.png" alt="巨型姜饼猪屋"> | **巨型姜饼猪屋**<br>Giant Gingerbread Pig House |
 | [**21**](https://timepandaeric.github.io/dst-finders-feast/#day-21) · **寻找独眼巨鹿**<br>地图右侧中部，点击牛群旁桦树间露出的独眼。 | <img width="54" src="docs/rewards/sign.png" alt="小木牌皮肤"> | **小木牌皮肤**<br>Festive Mini Sign |
@@ -158,7 +158,7 @@
 
 > 一只野鹅到处跑，要找到它多少次，它才肯落地？
 
-沿沃尔夫冈上方的土路找，野鹅就藏在针叶树之间。点一下它的头，等它换地方，再到新位置找它。累计找到 6 次即可。
+沿沃尔夫冈上方的土路找，野鹅就藏在针叶树之间。点一下它的头，等它换地方，再到新位置找它。点了 6 处后如果还是这张卷轴，野鹅又换了位置，就继续追，直到出现礼盒或下一卷。
 
 **奖励**　猛冲者鞍具（闪亮鞍具皮肤）　·　[查看原卷轴](https://github.com/kleientertainment/FindersFeastLocale/blob/1f61613b7d9625901e22e550e684be652d1b5bcb/zh-CN/strings.po#L134-L135)
 
@@ -470,14 +470,18 @@
 
 ## 更新日志
 
+**1.17.3**　修复第 27 关「韦斯的气球」充气时图片没换就误报无响应的问题。助手会等待当前气球的充气动画结束，再核对是否飘起。本次发布也包含第 24 关「追踪野鹅」在第 6 处提前停止的修复。
+
+**1.17.2**　修复第 24 关「追踪野鹅」点完 6 个位置就停止的问题。如果野鹅又换了位置，助手会先核对礼盒和卷轴，确认仍在第 24 关后继续追踪。
+
 **1.17.1**　修复第 27 关「韦斯的气球」可能反复点击同一位置后暂停的问题。助手会等待地图更新，跳过已经飘起的气球，点击无响应时改点球身上的其他位置。
+
+<details>
+<summary><strong>早期版本</strong></summary>
 
 **1.17.0**　新增最终关「拜访冒险家」，支持全部 31 关。助手会依次拜访 5 处营火旁的 9 名冒险家，看到最终礼盒后停止补关。奖励图鉴新增「冬季盛宴」唱片皮肤。
 
 **1.16.0**　新增第 30 关「旺达的怀表」，支持中英文卷轴、解当前关和连续补关。助手会在每次修表前重新查找工具包，并跳过已修好的怀表。奖励为 1350 线轴。
-
-<details>
-<summary><strong>早期版本</strong></summary>
 
 **1.15.0**　新增第 29 关「喂饱沃比」，支持中英文卷轴、解当前关和连续补关。助手会先选中沃比，再逐份检查 4 块怪物肉和 2 块怪物肉干，跳过已经吃掉的食物。奖励图鉴新增节庆冷杉帽。
 
